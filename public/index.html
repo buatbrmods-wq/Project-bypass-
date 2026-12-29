@@ -1788,7 +1788,7 @@ function closeDrawer() {
   document.body.style.overflow = '';
 }
 
-function switchPage(pageName, el) {
+function switchPage(pageName, el, updateUrl = true) {
   // Sembunyikan semua tab page
   document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('page-' + pageName);
@@ -1796,14 +1796,29 @@ function switchPage(pageName, el) {
 
   // Update drawer item
   document.querySelectorAll('.drawer-item').forEach(i => i.classList.remove('active'));
+
+  if (!el) {
+    el = document.querySelector(`.drawer-item[onclick*="'${pageName}'"]`);
+  }
   if (el) el.classList.add('active');
 
-  // INFO UPDATE
-if (pageName === 'update') {
-  loadUpdates();
-}
-  
+  // Update URL tanpa reload halaman
+  const routes = {
+    home: '/',
+    history: '/riwayat',
+    info: '/info',
+    feedback: '/feedback',
+    update: '/info-update'
+  };
 
+  if (updateUrl && routes[pageName]) {
+    history.pushState({ page: pageName }, '', routes[pageName]);
+  }
+
+  // INFO UPDATE
+  if (pageName === 'update') {
+    loadUpdates();
+  }
 
   // Auto-load
   if (pageName === 'history' && typeof renderHistory === 'function') renderHistory();
@@ -1812,6 +1827,27 @@ if (pageName === 'update') {
   // Tutup drawer
   closeDrawer();
 }
+
+// Baca halaman dari URL
+function loadPageFromUrl() {
+  const routes = {
+    '/': 'home',
+    '/riwayat': 'history',
+    '/info': 'info',
+    '/feedback': 'feedback',
+    '/info-update': 'update'
+  };
+
+  const pageName = routes[location.pathname] || 'home';
+  switchPage(pageName, null, false);
+}
+
+// Navigasi tombol Back dan Forward browser
+window.addEventListener('popstate', loadPageFromUrl);
+
+// Buka halaman sesuai URL saat pertama kali diakses
+loadPageFromUrl();
+
 
   // ==========================================
 // LOG USER MASUK (Hanya jalan kalau bukan bot/admin)

@@ -389,7 +389,9 @@ button:active { transform: scale(.98); }
   <!-- TAB: HEALTH -->
   <!-- ========================================== -->
   <div class="tab-content" id="tab-health">
-    <h2 style="font-size:16px;color:#8d91a2;margin-bottom:14px;">🩺 HEALTH CHECK SERVER</h2>
+    <h2 style="font-size:16px;color:#8d91a2;margin-bottom:14px;">
+  🩺 HEALTH MONITOR
+    </h2>
     <button class="btn-check" onclick="loadHealth()">🔄 REFRESH STATUS</button>
     <div id="healthContent" style="text-align:left;margin-top:14px;">
       <div style="color:#8d91a2;text-align:center;padding:20px;">Klik "Refresh" untuk cek status server.</div>
@@ -1029,75 +1031,294 @@ async function loadStats() {
 }
 
 // ==========================================
-// HEALTH CHECK
+// API HEALTH MONITOR
 // ==========================================
 async function loadHealth() {
   const key1 = $('key1').value.trim();
   const key2 = $('key2').value.trim();
-  if (!key1 || !key2) return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+  }
 
   const box = $('healthContent');
-  box.innerHTML = '<div style="color:#8d91a2;text-align:center;padding:20px;">⏳ Mengecek server...</div>';
+
+  box.innerHTML = `
+    <div style="text-align:center;padding:20px;color:#8d91a2">
+      ⏳ Memeriksa server...
+    </div>
+  `;
 
   try {
-    const res = await fetch(API_BASE + '/api/health?key1=' + encodeURIComponent(key1) + '&key2=' + encodeURIComponent(key2),
+    const res = await fetch(
+      API_BASE + '/api/health?key1=' +
+      encodeURIComponent(key1) +
+      '&key2=' + encodeURIComponent(key2),
       { cache: 'no-store' }
     );
+
     const data = await res.json();
 
     if (!res.ok) {
-      box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ ' + (data.error || 'Gagal') + '</div>';
-      return;
+      throw new Error(data.error || 'Gagal memeriksa server');
     }
 
     const SERVERS = [
-      { id: 'vercel', name: '🟣 Vercel (API)' },
+      { id: 'vercel', name: '🟣 Cloudflare Workers API' },
       { id: 'upstash', name: '🔵 Upstash KV' },
       { id: 'theresav', name: '🟢 Theresav API' }
     ];
 
+    const esc = value => String(value ?? '').replace(
+      /[&<>"']/g,
+      c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[c]
+    );
+
+    let online = 0;
+    let offline = 0;
     let html = '';
+
+    // SUMMARY
     SERVERS.forEach(srv => {
-      const info = data.results[srv.id] || { status: 'offline', time: 0, message: '' };
+      const info = data.results[srv.id] || {
+        status: 'offline'
+      };
+
+      if (info.status === 'online') online++;
+      if (info.status === 'offline') offline++;
+    });
+
+    html += `
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="num" style="color:#39df88">
+            ${online}
+          </div>
+          <div class="label">SERVER ONLINE</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="num" style="color:#ff4b3f">
+            ${offline}
+          </div>
+          <div class="label">SERVER OFFLINE</div>
+        </div>
+      </div>
+    `;
+
+    // SERVER STATUS
+    SERVERS.forEach(srv => {
+      const info = data.results[srv.id] || {
+        status: 'offline',
+        time: 0,
+        message: 'Tidak ada data'
+      };
+
+      const status = info.status || 'offline';
+
       const statusText = {
         online: '● ONLINE',
+        offline: '● OFFLINE',
         warning: '● WARNING',
-        offline: '● OFFLINE'
-      }[info.status] || '● UNKNOWN';
+        checking: '● CHECKING'
+      }[status] || '● UNKNOWN';
 
       html += `
-        <div class="health-item ${info.status}">
+        <div class="health-item ${status}">
           <div class="health-head">
-            <span class="health-name">${srv.name}</span>
-            <span class="health-badge ${info.status}">${statusText}</span>
+            <span class="health-name">
+              ${srv.name}
+            </span>
+
+            <span class="health-badge ${status}">
+              ${statusText}
+            </span>
           </div>
-          <div class="health-msg">${info.message || '-'}</div>
-          <div class="health-time">⏱️ ${info.time != null ? info.time + ' ms' : '-'}</div>
+
+          <div class="health-msg">
+            ${esc(info.message || '-')}
+          </div>
+
+          <div class="health-time">
+            ⏱️ Response Time:
+            ${esc(info.time ?? '-')} ms
+          </div>
         </div>
       `;
     });
 
+    // MAINTENANCE STATUS
     try {
-const mRes = await fetch(API_BASE + '/api/maintenance', { cache: 'no-store' });
+      const mRes = await fetch(
+        API_BASE + '/api/maintenance',
+        { cache: 'no-store' }
+      );
+
       const mData = await mRes.json();
+
       html += `
-        <div style="background:#1b1e2a;border-radius:10px;padding:12px;margin-top:10px;font-size:12px;text-align:left;">
-          <b style="color:#ffca18;">🔧 Status Maintenance:</b><br>
-          ${mData.maintenance ? '🔴 Maintenance sedang <b>AKTIF</b>' : '🟢 Maintenance sedang <b>NONAKTIF</b>'}
+        <div style="
+          background:#1b1e2a;
+          border-radius:12px;
+          padding:14px;
+          margin:12px 0;
+          font-size:12px;
+        ">
+          <b style="color:#ffca18">
+            🔧 Status Maintenance:
+          </b><br><br>
+
+          ${mData.maintenance
+            ? '🔴 Maintenance sedang <b>AKTIF</b>'
+            : '🟢 Maintenance sedang <b>NONAKTIF</b>'}
         </div>
       `;
     } catch (e) {}
 
-    const ts = new Date(data.timestamp).toLocaleString('id-ID');
-    html += `<div class="health-timestamp">🕒 Terakhir cek: ${ts}</div>`;
+    // INCIDENT HISTORY
+    html += `
+      <div style="
+        margin-top:24px;
+        margin-bottom:12px;
+        color:#8d91a2;
+        font-size:16px;
+        font-weight:800;
+      ">
+        📋 RIWAYAT GANGGUAN
+      </div>
+    `;
+
+    const incidents = data.incidents || [];
+
+    if (incidents.length === 0) {
+      html += `
+        <div style="
+          background:#1b1e2a;
+          border-radius:12px;
+          padding:18px;
+          text-align:center;
+          color:#39df88;
+          font-size:12px;
+        ">
+          ✅ Belum ada gangguan server.
+        </div>
+      `;
+    } else {
+      incidents.forEach(item => {
+        const down = item.status === 'offline';
+
+        const time = new Date(item.time).toLocaleString(
+          'id-ID',
+          { timeZone: 'Asia/Jakarta' }
+        );
+
+        html += `
+          <div style="
+            background:#1b1e2a;
+            border-radius:12px;
+            padding:14px;
+            margin-bottom:10px;
+            border-left:4px solid
+              ${down ? '#ff4b3f' : '#39df88'};
+          ">
+            <div style="
+              display:flex;
+              justify-content:space-between;
+              gap:8px;
+              align-items:center;
+            ">
+              <b style="font-size:13px">
+                ${esc(item.service)}
+              </b>
+
+              <span style="
+                color:${down ? '#ff8888' : '#39df88'};
+                font-size:10px;
+                font-weight:800;
+              ">
+                ${down ? 'OFFLINE' : 'RECOVERED'}
+              </span>
+            </div>
+
+            <div style="
+              color:#b8ffcf;
+              font-size:12px;
+              margin-top:8px;
+            ">
+              ${esc(item.message)}
+            </div>
+
+            <div style="
+              color:#8d91a2;
+              font-size:11px;
+              margin-top:7px;
+            ">
+              ⏱️ ${esc(item.responseTime)} ms
+            </div>
+
+            <div style="
+              color:#8d91a2;
+              font-size:10px;
+              margin-top:5px;
+            ">
+              🕒 ${esc(time)} WIB
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // LAST CHECK
+    const ts = new Date(data.timestamp).toLocaleString(
+      'id-ID',
+      { timeZone: 'Asia/Jakarta' }
+    );
+
+    html += `
+      <div class="health-timestamp">
+        🕒 Terakhir dicek: ${ts} WIB
+      </div>
+    `;
 
     box.innerHTML = html;
-    showStatus('✅ Health check selesai', 'off');
+
+    showStatus(
+      '✅ API Health Monitor berhasil diperbarui!',
+      'off'
+    );
+
   } catch (err) {
-    box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ Error: ' + err.message + '</div>';
-    showStatus('❌ Error: ' + err.message, 'error');
+    console.error(err);
+
+    box.innerHTML = `
+      <div style="
+        color:#ff8888;
+        text-align:center;
+        padding:20px;
+      ">
+        ❌ ${escHealthError(err.message)}
+      </div>
+    `;
+
+    showStatus('❌ ' + err.message, 'error');
   }
-  }
+}
+
+function escHealthError(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+}
 
   // ==========================================
 // KONTAK ADMIN

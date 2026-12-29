@@ -675,6 +675,83 @@ body.has-broadcast{padding-top:60px}
   margin-left: auto;
   margin-right: 8px;
   }
+
+  
+/* =================================
+   PREMIUM HAMBURGER — TOP RIGHT
+================================= */
+
+/* Pastikan container menjadi acuan posisi */
+.app {
+  position: relative !important;
+}
+
+/* Tombol hamburger */
+.menu-btn {
+  position: absolute !important;
+  top: 18px !important;
+  right: 18px !important;
+  left: auto !important;
+
+  width: 46px !important;
+  height: 46px !important;
+  padding: 0 !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+
+  background: rgba(143,99,255,.13) !important;
+  border: 1px solid rgba(174,130,255,.38) !important;
+  border-radius: 14px !important;
+
+  box-shadow: 0 5px 20px rgba(125,75,255,.16);
+  cursor: pointer;
+  z-index: 100 !important;
+
+  transition: .25s ease !important;
+}
+
+/* Garis hamburger */
+.menu-btn span {
+  display: block !important;
+  width: 19px !important;
+  height: 2px !important;
+  border-radius: 10px !important;
+  background: #d5baff !important;
+  transition: .25s ease !important;
+}
+
+/* Hover */
+.menu-btn:hover {
+  background: rgba(143,99,255,.28) !important;
+  border-color: #ae82ff !important;
+  box-shadow: 0 0 25px #9865ff35;
+  transform: translateY(-2px);
+}
+
+/* Klik */
+.menu-btn:active {
+  transform: scale(.91);
+}
+
+/* Posisi header agar tidak tertutup tombol */
+@media(max-width:600px) {
+  .menu-btn {
+    top: 15px !important;
+    right: 15px !important;
+    width: 43px !important;
+    height: 43px !important;
+  }
+}
+
+/* Ruang untuk tombol di header */
+.app {
+  padding-top: 75px !important;
+}
+
 </style>
 </head>
 <body>

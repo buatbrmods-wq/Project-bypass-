@@ -333,6 +333,10 @@ button:active { transform: scale(.98); }
   <label>Kunci Kedua</label>
   <input id="key2" type="password" placeholder="Kunci 2" autocomplete="off">
 
+  <button class="btn-apply" onclick="verifikasiAdmin()">
+  🔐 VERIFIKASI AKSES ADMIN
+  </button>
+
   <!-- MAINTENANCE -->
   <button class="btn-on" onclick="ubah('on')">🔴 AKTIFKAN MAINTENANCE</button>
   <button class="btn-off" onclick="ubah('off')">🟢 MATIKAN MAINTENANCE</button>
@@ -617,6 +621,41 @@ function showStatus(text, cls) {
   }
   el.textContent = text;
   el.className = 'status show ' + (cls || '');
+}
+
+  // ==========================================
+// VERIFIKASI LOGIN ADMIN
+// ==========================================
+async function verifikasiAdmin() {
+  const key1 = $('key1').value.trim();
+  const key2 = $('key2').value.trim();
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci terlebih dahulu!', 'error');
+  }
+
+  showStatus('⏳ Memverifikasi akses admin...', 'warn');
+
+  try {
+    const res = await fetch(API_BASE + '/api/admin-auth', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ key1, key2 })
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      showStatus('✅ Verifikasi admin berhasil!', 'off');
+    } else {
+      showStatus('❌ Kunci admin salah!', 'error');
+    }
+
+  } catch (err) {
+    showStatus('❌ Gagal menghubungi server!', 'error');
+  }
 }
 
 // ==========================================

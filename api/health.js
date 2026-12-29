@@ -3,6 +3,124 @@
 
 import { Redis } from '@upstash/redis/cloudflare';
 
+
+// ==========================================
+// TELEGRAM HEALTH ALERT
+// ==========================================
+async function sendHealthTelegram(text, env) {
+  if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+
+  try {
+    await fetch(
+      `https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: env.TELEGRAM_CHAT_ID,
+          text,
+          parse_mode: 'HTML'
+        })
+      }
+    );
+  } catch (err) {
+    console.error('Health Telegram error:', err);
+  }
+}
+
+// ==========================================
+// RIWAYAT GANGGUAN
+// ==========================================
+async function monitorHealth(redis, results, env) {
+  let previous = {};
+
+  try {
+    previous = await redis.get('health_previous_results') || {};
+    if (typeof previous === 'string') {
+      previous = JSON.parse(previous);
+    }
+  } catch (e) {}
+
+  const names = {
+    vercel: 'Cloudflare Workers API',
+    upstash: 'Upstash KV',
+    theresav: 'Theresav API'
+  };
+
+  for (const [id, info] of Object.entries(results)) {
+    const old = previous[id]?.status;
+    const current = info.status;
+
+    if (!['online', 'offline'].includes(current)) continue;
+
+    const down = current === 'offline';
+
+    // Catat hanya saat status berubah.
+    // Jika pemeriksaan pertama langsung offline, tetap beri alert.
+    if (old !== current && (old || down)) {
+      const event = {
+        service: names[id],
+        status: current,
+        message: info.message,
+        responseTime: info.time,
+        time: new Date().toISOString()
+      };
+
+      try {
+        await redis.lpush(
+          'health_incidents',
+          JSON.stringify(event)
+        );
+        await redis.ltrim('health_incidents', 0, 49);
+      } catch (e) {
+        console.error('Incident history error:', e);
+      }
+
+      const message =
+        (down
+          ? '🚨 <b>API SERVER DOWN!</b>'
+          : '✅ <b>API SERVER RECOVERED!</b>') +
+        '\n\n' +
+        '📌 <b>Server:</b> ' + names[id] + '\n' +
+        '📊 <b>Status:</b> ' + current.toUpperCase() + '\n' +
+        '⏱️ <b>Response:</b> ' + info.time + ' ms\n' +
+        '📝 <b>Detail:</b> ' + info.message + '\n' +
+        '🕒 <b>Waktu:</b> ' +
+        new Date().toLocaleString('id-ID', {
+          timeZone: 'Asia/Jakarta'
+        }) + ' WIB';
+
+      await sendHealthTelegram(message, env);
+    }
+  }
+
+  await redis.set('health_previous_results', results);
+}
+
+// ==========================================
+// AMBIL RIWAYAT GANGGUAN
+// ==========================================
+async function getHealthIncidents(redis) {
+  try {
+    const items = await redis.lrange(
+      'health_incidents', 0, 19
+    );
+
+    return (items || []).map(item => {
+      if (typeof item === 'string') {
+        try {
+          return JSON.parse(item);
+        } catch (e) {
+          return null;
+        }
+      }
+      return item;
+    }).filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+}
+
 // ==========================================
 // CEK SEMUA SERVER
 // ==========================================
@@ -29,10 +147,16 @@ async function cekSemuaServer(redis, env) {
   // 2. Cek Theresav
   const tStart = Date.now();
   try {
-    const response = await fetch('https://api.theresav.eu/api/bypass/move2link?url=https://move2link.co/b4264b4', {
-      method: 'GET',
-      headers: { 'x-apikey': env.THERESAV_API_KEY }
-    });
+    const response = await fetch(
+  'https://api.theresav.eu/api/bypass/move2link?url=https://move2link.co/b4264b4',
+  {
+    method: 'GET',
+    headers: {
+      'x-apikey': env.THERESAV_API_KEY
+    },
+    signal: AbortSignal.timeout(12000)
+  }
+);
     const elapsed = Date.now() - tStart;
 
     if (response.ok) {
@@ -63,6 +187,7 @@ async function cekSemuaServer(redis, env) {
 // ==========================================
 async function autoMaintenanceCheck(redis, env) {
   const results = await cekSemuaServer(redis, env);
+  await monitorHealth(redis, results, env);
 
   const adaOffline = Object.values(results).some(s => s.status === 'offline');
   const semuaNormal = Object.values(results).every(s => s.status === 'online');
@@ -110,7 +235,11 @@ async function autoMaintenanceCheck(redis, env) {
     await redis.set('health_state', state);
   }
 
-  return { results, aksi };
+  return {
+  results,
+  aksi,
+  incidents: await getHealthIncidents(redis)
+};
 }
 
 // ==========================================
@@ -148,7 +277,8 @@ export default async (request, env, ctx) => {
         timestamp: new Date().toISOString(),
         auto: true,
         aksi: aksi,
-        results: results
+        results: results,
+        incidents: data.incidents
       }), { status: 200, headers: cors });
     } catch (err) {
       return new Response(JSON.stringify({ auto: true, error: err.message }), { status: 500, headers: cors });
@@ -164,8 +294,9 @@ export default async (request, env, ctx) => {
 
   const results = await cekSemuaServer(redis, env);
   return new Response(JSON.stringify({
-    timestamp: new Date().toISOString(),
-    auto: false,
-    results: results
-  }), { status: 200, headers: cors });
+  timestamp: new Date().toISOString(),
+  auto: false,
+  results: results,
+  incidents: await getHealthIncidents(redis)
+}), { status: 200, headers: cors });
 };

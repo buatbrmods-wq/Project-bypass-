@@ -1798,20 +1798,10 @@ function switchPage(pageName, el) {
   document.querySelectorAll('.drawer-item').forEach(i => i.classList.remove('active'));
   if (el) el.classList.add('active');
 
-  // info update
-  if (pageName === 'update') {
-    loadUpdates();
-    
-    // Sembunyikan titik merah saat halaman update dibuka
-    const notifMenu = document.getElementById('notifDotMenu');
-    const notifDrawer = document.getElementById('notifDotDrawer');
-    if (notifMenu) notifMenu.style.display = 'none';
-    if (notifDrawer) notifDrawer.style.display = 'none';
-    
-    // Tandai bahwa user sudah melihat update terbaru
-    // (Ambil ID dari update terbaru yang tadi disimpan)
-    // Catatan: Fungsi loadUpdates() akan memproses ini, kita cukup sembunyikan visualnya dulu.
-  }
+  // INFO UPDATE
+if (pageName === 'update') {
+  loadUpdates();
+}
   
 
 
@@ -2018,52 +2008,198 @@ async function kirimFeedback() {
   }
 }
 
-  // ==========================================
-// INFO UPDATE
-// ==========================================
-const UPDATES_API = VERCEL_BASE + '/api/updates';
 
+// ==========================================
+// INFO UPDATE + SISTEM SUDAH DIBACA
+// ==========================================
+
+const UPDATES_API = VERCEL_BASE + '/api/updates';
+const UPDATE_SEEN_KEY = 'sd_last_update_seen';
+
+// ID unik setiap pengumuman
+function getUpdateKey(item) {
+  return String(
+    item.id ||
+    `${item.time || ''}_${item.version || ''}_${item.title || ''}`
+  );
+}
+
+// Atur titik merah
+function setUpdateNotification(show) {
+  const menu = document.getElementById('notifDotMenu');
+  const drawer = document.getElementById('notifDotDrawer');
+
+  if (menu) menu.style.display = show ? 'block' : 'none';
+  if (drawer) drawer.style.display = show ? 'block' : 'none';
+}
+
+// Tandai update terbaru sudah dibaca
+function markUpdatesAsRead(latestUpdate) {
+  if (!latestUpdate) return;
+
+  localStorage.setItem(
+    UPDATE_SEEN_KEY,
+    getUpdateKey(latestUpdate)
+  );
+
+  setUpdateNotification(false);
+}
+
+// Periksa apakah ada update baru
+async function cekUpdateBaru() {
+  try {
+    const res = await fetch(UPDATES_API, {
+      cache: 'no-store'
+    });
+
+    if (!res.ok) throw new Error('Gagal mengambil update');
+
+    const data = await res.json();
+    const updates = data.updates || [];
+
+    if (!updates.length) {
+      setUpdateNotification(false);
+      return;
+    }
+
+    const latestUpdate = updates[0];
+    const latestKey = getUpdateKey(latestUpdate);
+    const lastSeen = localStorage.getItem(UPDATE_SEEN_KEY);
+
+    const versionEl = document.getElementById('drawerVersion');
+
+    if (versionEl && latestUpdate.version) {
+      versionEl.textContent = latestUpdate.version;
+    }
+
+    // Jika halaman update sedang dibuka,
+    // tandai update terbaru sebagai sudah dibaca.
+    const updatePage = document.getElementById('page-update');
+
+    if (updatePage && updatePage.classList.contains('active')) {
+      markUpdatesAsRead(latestUpdate);
+      return;
+    }
+
+    // Tampilkan titik merah hanya jika belum dibaca
+    const unread = latestKey !== lastSeen;
+
+    setUpdateNotification(unread);
+
+  } catch (err) {
+    console.error('Cek update gagal:', err);
+  }
+}
+
+// Memuat daftar update
 async function loadUpdates() {
   const list = document.getElementById('updateList');
   if (!list) return;
 
+  list.innerHTML = `
+    <div style="text-align:center;padding:40px 20px;color:#8d91a2;">
+      ⏳ Memuat update...
+    </div>
+  `;
+
   try {
-    const res = await fetch(UPDATES_API, { cache: 'no-store' });
+    const res = await fetch(UPDATES_API, {
+      cache: 'no-store'
+    });
+
+    if (!res.ok) throw new Error('Gagal mengambil update');
+
     const data = await res.json();
     const updates = data.updates || [];
 
-    if (updates.length === 0) {
-      list.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#5a5f70;font-size:13px;">📭 Belum ada update.</div>';
+    if (!updates.length) {
+      list.innerHTML = `
+        <div style="text-align:center;padding:40px 20px;color:#5a5f70;font-size:13px;">
+          📭 Belum ada update.
+        </div>
+      `;
+
+      setUpdateNotification(false);
       return;
     }
 
     let html = '';
+
     updates.forEach(item => {
       const date = new Date(item.time);
-      const timeStr = date.toLocaleString('id-ID', {
-        day: '2-digit', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
+
+      const timeStr = isNaN(date.getTime())
+        ? '-'
+        : date.toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+      const title = String(item.title || 'Update')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const content = String(item.content || '')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const version = String(item.version || 'v1.0.0')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
       html += `
-  <div class="info-box" style="margin-bottom:12px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <h3 style="color:#b45cff; font-size:16px; margin:0;">${item.title}</h3>
-      <span style="font-size:10px; background:#7d43ff; color:#fff; padding:2px 8px; border-radius:10px;">${item.version || 'v1.0.0'}</span>
-    </div>
-    <div class="content" style="font-size:13px; color:#d0d3dd; white-space:pre-wrap; margin-bottom:10px;">${item.content}</div>
-    <div style="font-size:11px; color:#5a5f70; text-align:right;">🕒 ${timeStr}</div>
-  </div>
-`;
+        <div class="info-box" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h3 style="color:#b45cff;font-size:16px;margin:0;">
+              ${title}
+            </h3>
+
+            <span style="font-size:10px;background:#7d43ff;color:#fff;padding:2px 8px;border-radius:10px;">
+              ${version}
+            </span>
+          </div>
+
+          <div class="content" style="font-size:13px;color:#d0d3dd;white-space:pre-wrap;margin-bottom:10px;">
+            ${content}
+          </div>
+
+          <div style="font-size:11px;color:#5a5f70;text-align:right;">
+            🕒 ${timeStr}
+          </div>
+        </div>
+      `;
     });
+
+    // Tampilkan semua update
     list.innerHTML = html;
+
+    // Tandai dibaca setelah berhasil ditampilkan
+    const updatePage = document.getElementById('page-update');
+
+    if (updatePage && updatePage.classList.contains('active')) {
+      markUpdatesAsRead(updates[0]);
+    }
+
   } catch (err) {
-    list.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#ff8888;font-size:13px;">❌ Gagal memuat update.</div>';
+    list.innerHTML = `
+      <div style="text-align:center;padding:40px 20px;color:#ff8888;font-size:13px;">
+        ❌ Gagal memuat update.
+      </div>
+    `;
+
+    console.error('Load update gagal:', err);
   }
 }
 
-// Panggil fungsi ini saat halaman update dibuka
-// Cari fungsi switchPage() dan tambahkan pemanggilan ini di dalamnya:
-// if (pageName === 'update') loadUpdates();
+// Periksa ketika website dibuka
+setTimeout(cekUpdateBaru, 3000);
+
+// Periksa berkala jika admin mengumumkan update baru
+setInterval(cekUpdateBaru, 30000);
+
 
 // ==========================================
 // NOTIFIKASI UPDATE BARU & TITIK MERAH

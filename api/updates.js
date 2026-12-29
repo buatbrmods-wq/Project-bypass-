@@ -70,6 +70,55 @@ export default async (request, env, ctx) => {
     }
   }
 
+  
+  // ==========================================
+  // MODE HAPUS SATU UPDATE (Admin)
+  // ==========================================
+  if (action === 'delete') {
+    if (key1 !== env.ADMIN_KEY_1 || key2 !== env.ADMIN_KEY_2) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403, headers: cors
+      });
+    }
+
+    const id = url.searchParams.get('id');
+    if (!id) {
+      return new Response(JSON.stringify({ error: 'ID update wajib diisi' }), {
+        status: 400, headers: cors
+      });
+    }
+
+    try {
+      const raw = await redis.lrange('app_updates', 0, -1) || [];
+
+      const target = raw.find(item => {
+        const parsed = typeof item === 'string' ? JSON.parse(item) : item;
+        return String(parsed.id) === String(id);
+      });
+
+      if (!target) {
+        return new Response(JSON.stringify({ error: 'Update tidak ditemukan' }), {
+          status: 404, headers: cors
+        });
+      }
+
+      await redis.lrem('app_updates', 1, target);
+
+      await redis.set('update_notif_flag', String(Date.now()));
+
+      return new Response(JSON.stringify({
+        success: true,
+        message: 'Update berhasil dihapus'
+      }), { status: 200, headers: cors });
+
+    } catch (e) {
+      return new Response(JSON.stringify({ error: e.message }), {
+        status: 500, headers: cors
+      });
+    }
+  }
+
+
   // ==========================================
   // MODE HAPUS SEMUA UPDATE (Admin)
   // ==========================================

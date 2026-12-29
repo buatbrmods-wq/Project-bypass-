@@ -567,6 +567,31 @@ const MAINT_API = API_BASE + '/api/maintenance';
 const SERVICES_API = API_BASE + '/api/services';
 const $ = id => document.getElementById(id);
 
+  // ==========================================
+// VERIFIKASI ADMIN
+// ========================================== 
+  let adminVerified = false;
+
+// Kunci semua request admin sampai diverifikasi
+const originalFetch = window.fetch.bind(window);
+
+window.fetch = function(resource, options = {}) {
+  const url = typeof resource === 'string'
+    ? resource
+    : resource.url;
+
+  const isAdminRequest =
+    url.startsWith(API_BASE) &&
+    (url.includes('key1=') || url.includes('key2='));
+
+  if (isAdminRequest && !adminVerified) {
+    showStatus('🔒 Silakan verifikasi akses admin terlebih dahulu!', 'error');
+    return Promise.reject(new Error('Admin belum diverifikasi'));
+  }
+
+  return originalFetch(resource, options);
+};
+
 // ==========================================
 // TAB SWITCH
 // ==========================================
@@ -629,32 +654,47 @@ function showStatus(text, cls) {
 async function verifikasiAdmin() {
   const key1 = $('key1').value.trim();
   const key2 = $('key2').value.trim();
+  const btn = $('verifyBtn');
 
   if (!key1 || !key2) {
     return showStatus('⚠️ Isi kedua kunci terlebih dahulu!', 'error');
   }
 
-  showStatus('⏳ Memverifikasi akses admin...', 'warn');
+  btn.disabled = true;
+  btn.textContent = '⏳ MEMVERIFIKASI...';
 
   try {
-    const res = await fetch(API_BASE + '/api/admin-auth', {
+    const res = await originalFetch(API_BASE + '/api/admin-auth', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key1, key2 })
     });
 
     const data = await res.json();
 
-    if (res.ok && data.success) {
-      showStatus('✅ Verifikasi admin berhasil!', 'off');
-    } else {
+    if (!res.ok || !data.success) {
+      adminVerified = false;
       showStatus('❌ Kunci admin salah!', 'error');
+      return;
     }
+
+    adminVerified = true;
+
+    $('key1').disabled = true;
+    $('key2').disabled = true;
+
+    btn.textContent = '✅ ADMIN TERVERIFIKASI';
+    btn.style.background = '#00a878';
+
+    showStatus('✅ Akses admin berhasil dibuka!', 'on');
 
   } catch (err) {
     showStatus('❌ Gagal menghubungi server!', 'error');
+  } finally {
+    if (!adminVerified) {
+      btn.disabled = false;
+      btn.textContent = '🔐 VERIFIKASI AKSES ADMIN';
+    }
   }
 }
 

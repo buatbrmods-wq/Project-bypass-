@@ -71,6 +71,7 @@ export default async (request, env, ctx) => {
   }
 
   
+
   // ==========================================
   // MODE HAPUS SATU UPDATE (Admin)
   // ==========================================
@@ -92,19 +93,19 @@ export default async (request, env, ctx) => {
       const raw = await redis.lrange('app_updates', 0, -1) || [];
 
       const target = raw.find(item => {
-        const parsed = typeof item === 'string' ? JSON.parse(item) : item;
+        const parsed = typeof item === 'string'
+          ? JSON.parse(item)
+          : item;
         return String(parsed.id) === String(id);
       });
 
-      if (!target) {
+      if (target === undefined) {
         return new Response(JSON.stringify({ error: 'Update tidak ditemukan' }), {
           status: 404, headers: cors
         });
       }
 
       await redis.lrem('app_updates', 1, target);
-
-      await redis.set('update_notif_flag', String(Date.now()));
 
       return new Response(JSON.stringify({
         success: true,

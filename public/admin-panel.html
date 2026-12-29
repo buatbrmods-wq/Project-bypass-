@@ -1332,7 +1332,7 @@ html += `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
       <div class="update-admin-title">${item.title}</div>
       <span style="font-size:10px;background:#7d43ff;padding:3px 8px;border-radius:10px;white-space:nowrap;">
-        ${item.version || 'v1.0.0'}
+        v${String(item.version || '1.0.0').replace(/^v/i, '')}
       </span>
     </div>
 

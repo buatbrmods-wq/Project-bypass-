@@ -1,1 +1,6 @@
 /* /index.html 200
+
+/login                /login.html                200
+/register             /register.html             200
+/account-management   /account-management.html   200
+/admin-panel          /admin-panel.html          200

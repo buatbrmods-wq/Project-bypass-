@@ -1,4 +1,4 @@
-// api/updates.js
+// api/updates.js 
 import { Redis } from '@upstash/redis/cloudflare';
 
 export default async (request, env, ctx) => {

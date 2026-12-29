@@ -1326,16 +1326,29 @@ async function loadUpdatesAdmin() {
     updates.forEach(item => {
       const date = new Date(item.time);
       const timeStr = date.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-      html += `
+      
+html += `
   <div class="update-admin-item">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
       <div class="update-admin-title">${item.title}</div>
-      <span style="font-size:10px; background:#7d43ff; padding:2px 6px; border-radius:10px;">${item.version || 'v1.0.0'}</span>
+      <span style="font-size:10px;background:#7d43ff;padding:3px 8px;border-radius:10px;white-space:nowrap;">
+        ${item.version || 'v1.0.0'}
+      </span>
     </div>
+
     <div class="update-admin-time">🕒 ${timeStr}</div>
     <div class="update-admin-content">${item.content}</div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+      <button
+        onclick="hapusUpdate('${item.id}')"
+        style="width:auto;height:36px;padding:0 14px;margin:0;background:#3a2028;color:#ff8888;border:1px solid #63333b;border-radius:9px;font-size:12px;font-weight:700;">
+        🗑️ Hapus
+      </button>
+    </div>
   </div>
 `;
+
     });
     box.innerHTML = html;
     showStatus('✅ ' + updates.length + ' update dimuat', 'off');
@@ -1343,6 +1356,45 @@ async function loadUpdatesAdmin() {
     box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ Error: ' + err.message + '</div>';
   }
 }
+
+  
+
+async function hapusUpdate(id) {
+  if (!confirm('Yakin ingin menghapus update ini?')) return;
+
+  const key1 = $('key1').value.trim();
+  const key2 = $('key2').value.trim();
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+  }
+
+  showStatus('⏳ Menghapus update...', 'warn');
+
+  try {
+    const res = await fetch(
+      UPDATES_API + '?action=delete' +
+      '&id=' + encodeURIComponent(id) +
+      '&key1=' + encodeURIComponent(key1) +
+      '&key2=' + encodeURIComponent(key2),
+      { cache: 'no-store' }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      showStatus('❌ ' + (data.error || 'Gagal menghapus update'), 'error');
+      return;
+    }
+
+    showStatus('✅ Update berhasil dihapus!', 'off');
+    await loadUpdatesAdmin();
+
+  } catch (err) {
+    showStatus('❌ Error: ' + err.message, 'error');
+  }
+}
+
 
 async function hapusSemuaUpdates() {
   if (!confirm('🗑️ Hapus semua update?')) return;

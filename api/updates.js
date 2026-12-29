@@ -70,8 +70,6 @@ export default async (request, env, ctx) => {
     }
   }
 
-  
-
   // ==========================================
   // MODE HAPUS SATU UPDATE (Admin)
   // ==========================================
@@ -83,29 +81,37 @@ export default async (request, env, ctx) => {
     }
 
     const id = url.searchParams.get('id');
+
     if (!id) {
-      return new Response(JSON.stringify({ error: 'ID update wajib diisi' }), {
-        status: 400, headers: cors
-      });
+      return new Response(JSON.stringify({
+        error: 'ID update wajib diisi'
+      }), { status: 400, headers: cors });
     }
 
     try {
       const raw = await redis.lrange('app_updates', 0, -1) || [];
 
-      const target = raw.find(item => {
+      let target = null;
+
+      for (const item of raw) {
         const parsed = typeof item === 'string'
           ? JSON.parse(item)
           : item;
-        return String(parsed.id) === String(id);
-      });
 
-      if (target === undefined) {
-        return new Response(JSON.stringify({ error: 'Update tidak ditemukan' }), {
-          status: 404, headers: cors
-        });
+        if (String(parsed.id) === String(id)) {
+          target = item;
+          break;
+        }
+      }
+
+      if (target === null) {
+        return new Response(JSON.stringify({
+          error: 'Update tidak ditemukan'
+        }), { status: 404, headers: cors });
       }
 
       await redis.lrem('app_updates', 1, target);
+      await redis.set('update_notif_flag', String(Date.now()));
 
       return new Response(JSON.stringify({
         success: true,
@@ -113,12 +119,11 @@ export default async (request, env, ctx) => {
       }), { status: 200, headers: cors });
 
     } catch (e) {
-      return new Response(JSON.stringify({ error: e.message }), {
-        status: 500, headers: cors
-      });
+      return new Response(JSON.stringify({
+        error: e.message
+      }), { status: 500, headers: cors });
     }
   }
-
 
   // ==========================================
   // MODE HAPUS SEMUA UPDATE (Admin)

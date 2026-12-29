@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Poppins,sans-serif;background:#0b0b14;color:#eee;min-height:100vh}
+    button,input,select{font:inherit}
+    .sidebar{position:fixed;left:0;top:0;width:245px;height:100vh;background:#11111d;border-right:1px solid #252538;padding:25px 18px;z-index:5}
+    .brand{font-size:20px;font-weight:800;margin-bottom:38px;color:#a78bfa}
+    .nav-title{font-size:11px;color:#77778d;margin:20px 10px 10px}
+    .nav{display:block;padding:12px 14px;border-radius:10px;color:#aaa;text-decoration:none;font-size:13px;margin-bottom:6px}
+    .nav.active,.nav:hover{background:#29213e;color:#c4b5fd}
+    .main{margin-left:245px;padding:30px;max-width:1600px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+    h1{font-size:25px}
+    .sub{font-size:12px;color:#888;margin-top:5px}
+    .userbox{background:#171725;border:1px solid #29293d;padding:10px 14px;border-radius:12px;font-size:12px}
+    .role{color:#c4b5fd;font-weight:700}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}
+    .stat,.panel{background:#141421;border:1px solid #29293d;border-radius:15px;padding:20px}
+    .stat small{color:#888;font-size:12px}
+    .stat strong{display:block;font-size:27px;margin-top:8px}
+    .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:17px;flex-wrap:wrap}
+    .search{background:#0e0e19;border:1px solid #303047;border-radius:10px;padding:11px 14px;color:white;width:min(300px,100%);outline:none}
+    .btn{border:0;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:600;font-size:12px}
+    .primary{background:#8b5cf6;color:white}
+    .secondary{background:#29293b;color:#ddd}
+    .danger{background:#7f252f;color:#fff}
+    .success{background:#176b4b;color:#fff}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:650px}
+    th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #29293d;font-size:12px}
+    th{color:#888;font-weight:500}
+    td{color:#ddd}
+    .badge{padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700}
+    .owner{background:#482d68;color:#d8b4fe}
+    .admin{background:#203e65;color:#93c5fd}
+    .member{background:#303044;color:#c4c4d5}
+    .active-status{color:#4ade80}
+    .suspended{color:#fb7185}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .actions button{padding:7px 9px;font-size:10px}
+    .empty{text-align:center;color:#888;padding:35px}
+    .modal-bg{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+    .modal{background:#171725;border:1px solid #34344b;border-radius:16px;padding:23px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+    .modal h2{font-size:18px;margin-bottom:18px}
+    .field{margin-bottom:14px}
+    .field label{display:block;font-size:11px;color:#aaa;margin-bottom:7px}
+    .field input,.field select{width:100%;padding:11px;background:#0d0d18;border:1px solid #34344b;border-radius:9px;color:white;outline:none}
+    .modal-actions{display:flex;gap:9px;margin-top:20px}
+    .modal-actions button{flex:1}
+    .message{font-size:12px;margin-top:12px;color:#fca5a5}
+    .loading{text-align:center;padding:30px;color:#999}
+    .logout{width:100%;margin-top:25px}
+    @media(max-width:800px){
+      .sidebar{width:65px;padding:20px 8px}
+      .brand{font-size:0;text-align:center}
+      .brand:first-letter{font-size:20px}
+      .nav{font-size:0;text-align:center;padding:13px 3px}
+      .nav:before{content:"•";font-size:20px}
+      .nav-title{display:none}
+      .main{margin-left:65px;padding:20px 13px}
+      .stats{grid-template-columns:1fr}
+      .top{align-items:flex-start;flex-direction:column}
+      h1{font-size:21px}
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">ACCOUNT SYSTEM</div>
+  <div class="nav-title">MENU</div>
+  <a class="nav active" href="/account-management">Account Management</a>
+  <a class="nav" href="/admin-panel">Admin Panel</a>
+  <button class="btn danger logout" onclick="logout()">Logout</button>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div>
+      <h1>Account Management</h1>
+      <div class="sub">Kelola akun dan hak akses pengguna.</div>
+    </div>
+    <div class="userbox">
+      Login sebagai: <span class="role" id="currentRole">Memuat...</span>
+      <span id="currentUsername"></span>
+    </div>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><small>Total Akun</small><strong id="totalUsers">-</strong></div>
+    <div class="stat"><small>Admin</small><strong id="totalAdmins">-</strong></div>
+    <div class="stat"><small>Member</small><strong id="totalMembers">-</strong></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div>
+        <h2 style="font-size:16px">Daftar Akun</h2>
+        <div class="sub">Kelola seluruh pengguna yang terdaftar.</div>
+      </div>
+      <button class="btn primary" onclick="openCreate()">+ Buat Akun</button>
+    </div>
+
+    <input class="search" id="searchInput" placeholder="Cari username..." oninput="renderUsers()">
+
+    <div class="table-wrap" style="margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="userTable">
+          <tr><td colspan="4" class="loading">Memuat akun...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="pageMessage" class="message"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">Buat Akun</h2>
+    <div id="modalFields"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal()">Batal</button>
+      <button class="btn primary" id="saveBtn" onclick="saveAccount()">Simpan</button>
+    </div>
+    <div id="modalMessage" class="message"></div>
+  </div>
+</div>
+
+<script>
+const API = "/api/account";
+let currentUser = null;
+let users = [];
+let modalMode = "";
+let selectedUsername = "";
+
+function token(){
+  return localStorage.getItem("accountToken");
+}
+
+async function api(action, method="GET", body=null){
+  const headers = {
+    "Authorization": "Bearer " + token()
+  };
+
+  if(body) headers["Content-Type"] = "application/json";
+
+  const response = await fetch(`${API}?action=${action}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : null
+  });
+
+  let data;
+  try { data = await response.json(); }
+  catch { throw new Error("Respons server tidak valid."); }
+
+  if(!response.ok || data.success === false){
+    throw new Error(data.message || "Permintaan gagal.");
+  }
+
+  return data;
+}
+
+async function initialize(){
+  if(!token()){
+    location.href = "/login";
+    return;
+  }
+
+  try{
+    const result = await api("me");
+    currentUser = result.user || result;
+
+    if(!["OWNER","ADMIN"].includes(currentUser.role)){
+      localStorage.removeItem("accountToken");
+      localStorage.removeItem("accountUser");
+      location.href = "/";
+      return;
+    }
+
+    document.getElementById("currentRole").textContent = currentUser.role;
+    document.getElementById("currentUsername").textContent = " · " + currentUser.username;
+
+    await loadUsers();
+  }catch(error){
+    localStorage.removeItem("accountToken");
+    localStorage.removeItem("accountUser");
+    location.href = "/login";
+  }
+}
+
+async function loadUsers(){
+  const table = document.getElementById("userTable");
+  table.innerHTML = '<tr><td colspan="4" class="loading">Memuat akun...</td></tr>';
+
+  try{
+    const result = await api("list");
+    users = result.users || result.data || [];
+    renderUsers();
+    updateStats();
+  }catch(error){
+    table.innerHTML = `<tr><td colspan="4" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+function updateStats(){
+  document.getElementById("totalUsers").textContent = users.length;
+  document.getElementById("totalAdmins").textContent =
+    users.filter(u => u.role === "ADMIN").length;
+  document.getElementById("totalMembers").textContent =
+    users.filter(u => u.role === "MEMBER").length;
+}
+
+function renderUsers(){
+  const query = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = users.filter(u =>
+    String(u.username || "").toLowerCase().includes(query)
+  );
+
+  const table = document.getElementById("userTable");
+
+  if(!filtered.length){
+    table.innerHTML = '<tr><td colspan="4" class="empty">Tidak ada akun ditemukan.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = filtered.map(user => {
+    const isProtected = user.role === "OWNER";
+    const canManage = currentUser.role === "OWNER"
+      ? !isProtected
+      : user.role === "MEMBER";
+
+    const roleClass = user.role === "OWNER" ? "owner" :
+      user.role === "ADMIN" ? "admin" : "member";
+
+    const status = user.status || "active";
+    const isActive = status === "active";
+
+    let actions = "";
+
+    if(canManage){
+      actions = `
+        <button class="btn secondary" onclick="openEdit('${encodeURIComponent(user.username)}')">Edit</button>
+        <button class="btn ${isActive ? "danger" : "success"}"
+          onclick="toggleStatus('${encodeURIComponent(user.username)}','${isActive ? "suspended" : "active"}')">
+          ${isActive ? "Suspend" : "Aktifkan"}
+        </button>
+        <button class="btn secondary" onclick="resetPassword('${encodeURIComponent(user.username)}')">Reset Password</button>
+        <button class="btn danger" onclick="deleteAccount('${encodeURIComponent(user.username)}')">Hapus</button>
+      `;
+    }else{
+      actions = '<span style="color:#777">Tidak dapat dikelola</span>';
+    }
+
+    return `
+      <tr>
+        <td><strong>${escapeHTML(user.username)}</strong></td>
+        <td><span class="badge ${roleClass}">${escapeHTML(user.role)}</span></td>
+        <td class="${isActive ? "active-status" : "suspended"}">${isActive ? "Aktif" : "Ditangguhkan"}</td>
+        <td><div class="actions">${actions}</div></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[char]));
+}
+
+function openModal(title, fields, mode, username=""){
+  modalMode = mode;
+  selectedUsername = username;
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalFields").innerHTML = fields;
+  document.getElementById("modalMessage").textContent = "";
+  document.getElementById("modalBg").style.display = "flex";
+}
+
+function closeModal(){
+  document.getElementById("modalBg").style.display = "none";
+}
+
+function openCreate(){
+  const roleOptions = currentUser.role === "OWNER"
+    ? '<option value="MEMBER">MEMBER</option><option value="ADMIN">ADMIN</option>'
+    : '<option value="MEMBER">MEMBER</option>';
+
+  openModal("Buat Akun Baru", `
+    <div class="field">
+      <label>Username</label>
+      <input id="newUsername" minlength="3" maxlength="30" placeholder="Username baru">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="newPassword" type="password" minlength="8" placeholder="Minimal 8 karakter">
+    </div>
+    <div class="field">
+      <label>Role</label>
+      <select id="newRole">${roleOptions}</select>
+    </div>
+  `, "create");
+}
+
+function openEdit(encodedUsername){
+  const username = decodeURIComponent(encodedUsername);
+  const user = users.find(u => u.username === username);
+  if(!user) return;
+
+  const roleOptions = currentUser.role === "OWNER"
+    ? `<option value="MEMBER" ${user.role === "MEMBER" ? "selected" : ""}>MEMBER</option>
+       <option value="ADMIN" ${user.role === "ADMIN" ? "selected" : ""}>ADMIN</option>`
+    : '<option value="MEMBER" selected>MEMBER</option>';
+
+  openModal("Edit Akun: " + username, `
+    <div class="field">
+      <label>Username</label>
+      <input value="${escapeHTML(username)}" disabled>
+    </div>
+    <div class="field">
+      <label>Role</label>
+      <select id="editRole">${roleOptions}</select>
+    </div>
+  `, "edit", username);
+}
+
+async function saveAccount(){
+  const button = document.getElementById("saveBtn");
+  const message = document.getElementById("modalMessage");
+  button.disabled = true;
+  message.textContent = "";
+
+  try{
+    if(modalMode === "create"){
+      const username = document.getElementById("newUsername").value.trim();
+      const password = document.getElementById("newPassword").value;
+      const role = document.getElementById("newRole").value;
+
+      if(username.length < 3) throw new Error("Username minimal 3 karakter.");
+      if(password.length < 8) throw new Error("Password minimal 8 karakter.");
+
+      await api("create", "POST", {username,password,role});
+    }
+
+    if(modalMode === "edit"){
+      const role = document.getElementById("editRole").value;
+      await api("update", "POST", {username:selectedUsername,role});
+    }
+
+    closeModal();
+    await loadUsers();
+    document.getElementById("pageMessage").textContent = "Perubahan berhasil disimpan.";
+  }catch(error){
+    message.textContent = error.message;
+  }finally{
+    button.disabled = false;
+  }
+}
+
+async function toggleStatus(encodedUsername, status){
+  const username = decodeURIComponent(encodedUsername);
+  const action = status === "active" ? "mengaktifkan" : "menangguhkan";
+
+  if(!confirm(`Yakin ingin ${action} akun ${username}?`)) return;
+
+  try{
+    await api("update", "POST", {username,status});
+    await loadUsers();
+  }catch(error){
+    alert(error.message);
+  }
+}
+
+async function resetPassword(encodedUsername){
+  const username = decodeURIComponent(encodedUsername);
+  const password = prompt(`Masukkan password baru untuk ${username} (minimal 8 karakter):`);
+
+  if(password === null) return;
+  if(password.length < 8){
+    alert("Password minimal 8 karakter.");
+    return;
+  }
+
+  try{
+    await api("update", "POST", {username,password});
+    alert("Password berhasil diubah.");
+  }catch(error){
+    alert(error.message);
+  }
+}
+
+async function deleteAccount(encodedUsername){
+  const username = decodeURIComponent(encodedUsername);
+
+  if(!confirm(`Yakin ingin menghapus akun ${username}? Tindakan ini tidak dapat dibatalkan.`)) return;
+
+  try{
+    await api("delete", "POST", {username});
+    await loadUsers();
+    alert("Akun berhasil dihapus.");
+  }catch(error){
+    alert(error.message);
+  }
+}
+
+async function logout(){
+  try{ await api("logout","POST"); }catch{}
+  localStorage.removeItem("accountToken");
+  localStorage.removeItem("accountUser");
+  location.href = "/login";
+}
+
+initialize();
+</script>
+</body>
+</html>

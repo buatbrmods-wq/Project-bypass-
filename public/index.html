@@ -1845,8 +1845,8 @@ function loadPageFromUrl() {
 // Navigasi tombol Back dan Forward browser
 window.addEventListener('popstate', loadPageFromUrl);
 
-// Buka halaman sesuai URL saat pertama kali diakses
-loadPageFromUrl();
+// Buka halaman setelah seluruh script selesai dimuat
+window.addEventListener('DOMContentLoaded', loadPageFromUrl, { once: true });
 
 
   // ==========================================

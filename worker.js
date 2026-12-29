@@ -13,6 +13,7 @@ import usersHandler from './api/users.js';
 import feedbackHandler from './api/feedback.js';
 import healthCheckHandler from './api/health-check.js';
 import updatesHandler from './api/updates.js';
+import adminAuthHandler from './api/admin-auth.js';
 
 const routes = {
   '/api/bypass': bypassHandler,
@@ -29,6 +30,7 @@ const routes = {
   '/api/feedback': feedbackHandler,
   '/api/updates': updatesHandler,
   '/api/health-check': healthCheckHandler,
+  '/api/admin-auth': adminAuthHandler,
 };
 
 export default {
@@ -41,7 +43,7 @@ export default {
       return new Response(null, {
         headers: {
           'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, x-apikey',
         }
       });

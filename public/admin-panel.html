@@ -1515,6 +1515,7 @@ async function loadUsers() {
   // ==========================================
 // FEEDBACK ADMIN
 // ==========================================
+
 async function loadFeedbackAdmin() {
   const key1 = $('key1').value.trim();
   const key2 = $('key2').value.trim();
@@ -1524,7 +1525,12 @@ async function loadFeedbackAdmin() {
   box.innerHTML = '<div style="color:#8d91a2;text-align:center;padding:20px;">⏳ Memuat feedback...</div>';
 
   try {
-    const res = await fetch(API_BASE + '/api/feedback?key1=' + encodeURIComponent(key1) + '&key2=' + encodeURIComponent(key2), { cache: 'no-store' });
+    const res = await fetch(
+      API_BASE + '/api/feedback?key1=' + encodeURIComponent(key1) +
+      '&key2=' + encodeURIComponent(key2),
+      { cache: 'no-store' }
+    );
+
     const data = await res.json();
 
     if (!res.ok) {
@@ -1538,42 +1544,113 @@ async function loadFeedbackAdmin() {
     }
 
     let html = '';
+
     data.feedbacks.forEach(fb => {
       const date = new Date(fb.time);
-      const timeStr = date.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const timeStr = date.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
       html += `
         <div class="feedback-item">
           <div class="feedback-head">
             <span class="feedback-name">${fb.name}</span>
             <span class="feedback-time">${timeStr}</span>
           </div>
+
           <div class="feedback-msg">"${fb.message}"</div>
           <div class="feedback-ip">🌐 IP: ${fb.ip}</div>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+            <button
+  onclick="hapusSatuFeedback('${fb.id}')"
+  style="width:auto;height:36px;padding:0 14px;margin:0;background:#3a2028;color:#ff8888;border:1px solid #63333b;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
+  🗑️ HAPUS
+</button>
+          </div>
         </div>
       `;
     });
 
     box.innerHTML = html;
     showStatus('✅ ' + data.total + ' feedback dimuat', 'off');
+
   } catch (err) {
     box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ Error: ' + err.message + '</div>';
   }
 }
 
-async function hapusSemuaFeedback() {
-  if (!confirm('🗑️ Hapus semua feedback?')) return;
+// ==========================================
+// HAPUS SATU FEEDBACK
+// ==========================================
+async function hapusSatuFeedback(id) {
+  if (!confirm('🗑️ Yakin ingin menghapus feedback ini?')) return;
+
   const key1 = $('key1').value.trim();
   const key2 = $('key2').value.trim();
-  if (!key1 || !key2) return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+  }
 
   try {
-    const res = await fetch(API_BASE + '/api/feedback?action=clear&key1=' + encodeURIComponent(key1) + '&key2=' + encodeURIComponent(key2), { cache: 'no-store' });
-    if (res.ok) {
-      showStatus('✅ Semua feedback dihapus', 'off');
-      loadFeedbackAdmin();
+    const res = await fetch(
+      API_BASE + '/api/feedback?action=delete&id=' + encodeURIComponent(id) +
+      '&key1=' + encodeURIComponent(key1) +
+      '&key2=' + encodeURIComponent(key2),
+      { cache: 'no-store' }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      return showStatus('❌ ' + (data.message || data.error || 'Gagal menghapus feedback'), 'error');
     }
-  } catch (err) {}
+
+    showStatus('✅ Feedback berhasil dihapus', 'off');
+    await loadFeedbackAdmin();
+
+  } catch (err) {
+    showStatus('❌ Error: ' + err.message, 'error');
   }
+}
+
+// ==========================================
+// HAPUS SEMUA FEEDBACK
+// ==========================================
+async function hapusSemuaFeedback() {
+  if (!confirm('🗑️ Hapus semua feedback?')) return;
+
+  const key1 = $('key1').value.trim();
+  const key2 = $('key2').value.trim();
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+  }
+
+  try {
+    const res = await fetch(
+      API_BASE + '/api/feedback?action=clear&key1=' + encodeURIComponent(key1) +
+      '&key2=' + encodeURIComponent(key2),
+      { cache: 'no-store' }
+    );
+
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      showStatus('✅ Semua feedback dihapus', 'off');
+      await loadFeedbackAdmin();
+    } else {
+      showStatus('❌ ' + (data.error || 'Gagal menghapus semua feedback'), 'error');
+    }
+
+  } catch (err) {
+    showStatus('❌ Error: ' + err.message, 'error');
+  }
+}
 
   // ==========================================
 // UPDATE INFO ADMIN

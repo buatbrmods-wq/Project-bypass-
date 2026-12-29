@@ -2182,9 +2182,10 @@ async function loadUpdates() {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
-      const version = String(item.version || 'v1.0.0')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+      const version = 'v' + String(item.version || '1.0.0')
+    .replace(/^v/i, '')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 
       html += `
         <div class="info-box" style="margin-bottom:12px;">

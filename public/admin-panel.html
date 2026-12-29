@@ -333,7 +333,7 @@ button:active { transform: scale(.98); }
   <label>Kunci Kedua</label>
   <input id="key2" type="password" placeholder="Kunci 2" autocomplete="off">
 
-  <button class="btn-apply" onclick="verifikasiAdmin()">
+  <button class="btn-apply" id="verifyBtn" onclick="verifikasiAdmin()">
   🔐 VERIFIKASI AKSES ADMIN
   </button>
 
@@ -660,22 +660,30 @@ async function verifikasiAdmin() {
     return showStatus('⚠️ Isi kedua kunci terlebih dahulu!', 'error');
   }
 
+  if (!btn) {
+    return showStatus('❌ Tombol verifikasi tidak ditemukan!', 'error');
+  }
+
   btn.disabled = true;
   btn.textContent = '⏳ MEMVERIFIKASI...';
 
   try {
     const res = await originalFetch(API_BASE + '/api/admin-auth', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify({ key1, key2 })
     });
 
     const data = await res.json();
 
     if (!res.ok || !data.success) {
-      adminVerified = false;
-      showStatus('❌ Kunci admin salah!', 'error');
-      return;
+  adminVerified = false;
+  btn.textContent = '❌ ADMIN TIDAK TERVERIFIKASI';
+  btn.style.background = '#dc2626';
+  showStatus('❌ Kunci admin salah!', 'error');
+  return;
     }
 
     adminVerified = true;
@@ -689,12 +697,16 @@ async function verifikasiAdmin() {
     showStatus('✅ Akses admin berhasil dibuka!', 'on');
 
   } catch (err) {
-    showStatus('❌ Gagal menghubungi server!', 'error');
-  } finally {
-    if (!adminVerified) {
-      btn.disabled = false;
-      btn.textContent = '🔐 VERIFIKASI AKSES ADMIN';
-    }
+    console.error(err);
+    showStatus('❌ Gagal verifikasi: ' + err.message, 'error');
+  } 
+  finally {
+  btn.disabled = false;
+
+  if (adminVerified) {
+    btn.textContent = '✅ ADMIN TERVERIFIKASI';
+    btn.style.background = '#00a878';
+  }
   }
 }
 

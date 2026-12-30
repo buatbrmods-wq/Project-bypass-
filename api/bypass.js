@@ -4,16 +4,50 @@
 import { Redis } from '@upstash/redis/cloudflare';
 
 const ENDPOINTS = {
-  adlink: 'adlinksumo',
-  sfl: 'sfl',
-  delta: 'izen',
-  linkvertise: 'linkvertise',
-  move2link: 'move2link',
-  adsafe: 'adsafe',
-  bicolink: 'bicolink',
-  sub2unlock: 'sub2unlock',
-  sub4unlock: 'sub4unlock',
-  universal: 'universal'
+  adlink: {
+    path: 'adlinksumo',
+    domain: 'eu'
+  },
+  sfl: {
+    path: 'sfl',
+    domain: 'eu'
+  },
+  delta: {
+    path: 'izen',
+    domain: 'eu'
+  },
+  linkvertise: {
+    path: 'linkvertise',
+    domain: 'eu'
+  },
+  move2link: {
+    path: 'move2link',
+    domain: 'eu'
+  },
+  adsafe: {
+    path: 'adsafe',
+    domain: 'eu'
+  },
+  bicolink: {
+    path: 'bicolink',
+    domain: 'eu'
+  },
+  sub2unlock: {
+    path: 'sub2unlock',
+    domain: 'eu'
+  },
+  sub4unlock: {
+    path: 'sub4unlock',
+    domain: 'eu'
+  },
+  universal: {
+    path: 'universal',
+    domain: 'eu'
+  },
+  arahlink: {
+    path: 'arahlink',
+    domain: 'com'
+  }
 };
 
 // ==========================================
@@ -64,13 +98,18 @@ export default async (request, env, ctx) => {
              request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 
              'unknown';
 
-  const theresavUrl = `https://api.theresav.eu/api/bypass/${ENDPOINTS[type]}?url=${encodeURIComponent(targetUrl)}`;
+  const endpointConfig = ENDPOINTS[type];
 
-  try {
-    const response = await fetch(theresavUrl, {
-      method: 'GET',
-      headers: { 'x-apikey': env.THERESAV_API_KEY }
-    });
+const theresavUrl =
+  `https://api.theresav.${endpointConfig.domain}/api/bypass/${endpointConfig.path}?url=${encodeURIComponent(targetUrl)}`;
+
+try {
+  const response = await fetch(theresavUrl, {
+    method: 'GET',
+    headers: endpointConfig.domain === 'com'
+      ? { 'x-api-key': env.THERESAV_API_KEY }
+      : { 'x-apikey': env.THERESAV_API_KEY }
+  });
 
     const data = await response.text();
 

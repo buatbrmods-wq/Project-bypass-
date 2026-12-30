@@ -405,10 +405,22 @@ button:active { transform: scale(.98); }
     <h2 style="font-size:16px;color:#8d91a2;margin-bottom:14px;">📞 KONTAK ADMIN</h2>
 
     <label>Nomor WhatsApp</label>
-    <input id="contactWa" type="text" placeholder="6281234567890">
+<input id="contactWa" type="text" placeholder="6281234567890">
 
-    <label>Username Telegram</label>
-    <input id="contactTg" type="text" placeholder="username (tanpa @)">
+<label>Status WhatsApp</label>
+<select id="contactWaStatus">
+  <option value="on">ON</option>
+  <option value="off">OFF</option>
+</select>
+
+<label>Username Telegram</label>
+<input id="contactTg" type="text" placeholder="username (tanpa @)">
+
+<label>Status Telegram</label>
+<select id="contactTgStatus">
+  <option value="on">ON</option>
+  <option value="off">OFF</option>
+</select>
 
     <p style="color:#8d91a2;font-size:11px;text-align:left;margin-bottom:12px;line-height:1.5;">
       <b>Format WA:</b> <code style="background:#0d0f17;padding:2px 6px;border-radius:4px;">6281234567890</code> (kode negara 62, tanpa + atau spasi)<br>
@@ -1321,7 +1333,7 @@ function escHealthError(value) {
   })[c]);
 }
 
-  // ==========================================
+// ==========================================
 // KONTAK ADMIN
 // ==========================================
 async function simpanContact() {
@@ -1329,21 +1341,35 @@ async function simpanContact() {
   const key2 = $('key2').value.trim();
   const wa = $('contactWa').value.trim();
   const tg = $('contactTg').value.trim();
+  const waStatus = $('contactWaStatus').value;
+  const tgStatus = $('contactTgStatus').value;
 
-  if (!key1 || !key2) return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
-  if (!wa && !tg) return showStatus('⚠️ Isi minimal 1 kontak!', 'error');
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+  }
+
+  if (!wa && !tg) {
+    return showStatus('⚠️ Isi minimal 1 kontak!', 'error');
+  }
 
   try {
     const res = await fetch(API_BASE + '/api/contact?action=set' +
       '&wa=' + encodeURIComponent(wa) +
       '&telegram=' + encodeURIComponent(tg) +
+      '&waStatus=' + encodeURIComponent(waStatus) +
+      '&tgStatus=' + encodeURIComponent(tgStatus) +
       '&key1=' + encodeURIComponent(key1) +
       '&key2=' + encodeURIComponent(key2),
       { cache: 'no-store' }
     );
+
     const data = await res.json();
-    if (res.ok && data.success) showStatus('✅ ' + data.message, 'off');
-    else showStatus('❌ ' + (data.error || 'Gagal'), 'error');
+
+    if (res.ok && data.success) {
+      showStatus('✅ ' + data.message, 'off');
+    } else {
+      showStatus('❌ ' + (data.error || 'Gagal'), 'error');
+    }
   } catch (err) {
     showStatus('❌ Error: ' + err.message, 'error');
   }
@@ -1352,7 +1378,10 @@ async function simpanContact() {
 async function hapusContact() {
   const key1 = $('key1').value.trim();
   const key2 = $('key2').value.trim();
-  if (!key1 || !key2) return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+  }
 
   try {
     const res = await fetch(API_BASE + '/api/contact?action=off' +
@@ -1360,22 +1389,39 @@ async function hapusContact() {
       '&key2=' + encodeURIComponent(key2),
       { cache: 'no-store' }
     );
+
     const data = await res.json();
+
     if (res.ok && data.success) {
       showStatus('✅ ' + data.message, 'off');
       $('contactWa').value = '';
       $('contactTg').value = '';
+      $('contactWaStatus').value = 'off';
+      $('contactTgStatus').value = 'off';
+    } else {
+      showStatus('❌ ' + (data.error || 'Gagal'), 'error');
     }
-  } catch (err) {}
+  } catch (err) {
+    showStatus('❌ Error: ' + err.message, 'error');
+  }
 }
 
 async function loadContact() {
   try {
-    const res = await fetch(API_BASE + '/api/contact', { cache: 'no-store' });
+    const res = await fetch(API_BASE + '/api/contact', {
+      cache: 'no-store'
+    });
+
     const data = await res.json();
-    if (data.wa) $('contactWa').value = data.wa;
-    if (data.telegram) $('contactTg').value = data.telegram;
-  } catch (e) {}
+
+    $('contactWa').value = data.wa || '';
+    $('contactTg').value = data.telegram || '';
+
+    $('contactWaStatus').value = data.waStatus || 'on';
+    $('contactTgStatus').value = data.tgStatus || 'on';
+  } catch (e) {
+    console.error('Gagal memuat kontak:', e);
+  }
 }
 
   // ==========================================

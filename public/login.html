@@ -168,8 +168,13 @@
 
         const data = await response.json();
 
-        if (!response.ok || !data.success) {
-          throw new Error(data.error || 'Login gagal.');
+if (!response.ok || !data.success) {
+  throw new Error(
+    data.detail
+      ? `${data.error}\nDetail: ${data.detail}`
+      : data.error || 'Login gagal.'
+  );
+}
         }
 
         if (!data.token) {
@@ -186,12 +191,13 @@
         }, 800);
 
       } catch (error) {
-        statusBox.style.color = '#f87171';
-        statusBox.textContent = error.message || 'Terjadi kesalahan.';
-      } finally {
-        button.disabled = false;
-        button.textContent = 'Login';
-      }
+  statusBox.style.color = '#f87171';
+  statusBox.style.whiteSpace = 'pre-line';
+  statusBox.textContent = error.message || 'Terjadi kesalahan.';
+} finally {
+  button.disabled = false;
+  button.textContent = 'Login';
+}
     });
   </script>
 </body>

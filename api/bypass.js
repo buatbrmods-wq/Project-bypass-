@@ -31,7 +31,7 @@ const ENDPOINTS = {
   },
   move2link: {
     path: 'move2link',
-    domain: 'eu'
+    domain: 'com'
   },
   adsafe: {
     path: 'adsafe',

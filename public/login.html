@@ -136,69 +136,68 @@
     </div>
   </div>
 
-  <script>
-    const API_URL = 'https://bypaslink-api.faridibnu050113.workers.dev/api/account';
+<script>
+  const API_URL = 'https://bypaslink-api.faridibnu050113.workers.dev/api/account';
 
-    const form = document.getElementById('loginForm');
-    const button = document.getElementById('loginBtn');
-    const statusBox = document.getElementById('status');
+  const form = document.getElementById('loginForm');
+  const button = document.getElementById('loginBtn');
+  const statusBox = document.getElementById('status');
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value;
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
 
-      button.disabled = true;
-      button.textContent = 'Memproses...';
-      statusBox.textContent = '';
+    button.disabled = true;
+    button.textContent = 'Memproses...';
+    statusBox.textContent = '';
 
-      try {
-        const response = await fetch(API_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            action: 'login',
-            username,
-            password
-          })
-        });
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          action: 'login',
+          username,
+          password
+        })
+      });
 
-        const data = await response.json();
+      const data = await response.json();
 
-if (!response.ok || !data.success) {
-  throw new Error(
-    data.detail
-      ? `${data.error}\nDetail: ${data.detail}`
-      : data.error || 'Login gagal.'
-  );
-}
-        }
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.detail
+            ? `${data.error}\nDetail: ${data.detail}`
+            : data.error || 'Login gagal.'
+        );
+      }
 
-        if (!data.token) {
-          throw new Error('Token login tidak ditemukan dari server.');
-        }
+      if (!data.token) {
+        throw new Error('Token login tidak ditemukan dari server.');
+      }
 
-        localStorage.setItem('account_token', data.token);
+      localStorage.setItem('account_token', data.token);
 
-        statusBox.style.color = '#4ade80';
-        statusBox.textContent = 'Login berhasil! Mengalihkan...';
+      statusBox.style.color = '#4ade80';
+      statusBox.textContent = 'Login berhasil! Mengalihkan...';
 
-        setTimeout(() => {
-          window.location.href = '/';
-        }, 800);
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 800);
 
-      } catch (error) {
-  statusBox.style.color = '#f87171';
-  statusBox.style.whiteSpace = 'pre-line';
-  statusBox.textContent = error.message || 'Terjadi kesalahan.';
-} finally {
-  button.disabled = false;
-  button.textContent = 'Login';
-}
-    });
-  </script>
+    } catch (error) {
+      statusBox.style.color = '#f87171';
+      statusBox.style.whiteSpace = 'pre-line';
+      statusBox.textContent = error.message || 'Terjadi kesalahan.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Login';
+    }
+  });
+</script>
 </body>
 </html>

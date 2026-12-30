@@ -832,6 +832,14 @@ body.has-broadcast{padding-top:60px}
   </div>
   <div class="arrow">›</div>
     </div>
+    <div class="service" style="--accent:#8b5cf6" data-type="link2unlock">
+  <div class="icon">≡★</div>
+  <div class="info">
+    <b>LINK2UNLOCK BYPASS</b>
+    <small>Bypass Link • Fast</small>
+  </div>
+  <div class="arrow">›</div>
+    </div>
     <div class="service" style="--accent:#004ec8" data-type="sub2unlock">
       <div class="icon">≡★</div>
       <div class="info"><b>SUB2UNLOCK BYPASS</b><small>Bypass Link • Fast</small></div>
@@ -1227,6 +1235,7 @@ const ENDPOINTS = {
   move2link: 'move2link',
   bicolink: 'bicolink',
   adsafe: 'adsafe',
+  link2unlock: 'link2unlock',
   sub2unlock: 'sub2unlock',
   sub4unlock: 'sub4unlock',
   universal: 'universal'
@@ -1241,6 +1250,7 @@ const SERVICE_NAMES = {
   move2link: "Move2Link Bypass",
   bicolink: "Bicolink Bypass",
   adsafe: "Adsafe Bypass",
+  link2unlock: 'Link2Unlock Bypass',
   sub2unlock: "Sub2Unlock Bypass",
   sub4unlock: "Sub4Unlock Bypass",
   universal: "Universal Bypass"  
@@ -1255,6 +1265,7 @@ const SERVICE_PLACEHOLDERS = {
   move2link: "Tempel link Move2Link di sini",
   bicolink: "Tempel link Bicolink di sini",
   adsafe: "Tempel link Adsafe di sini",
+  link2unlock: 'Tempel link Link2Unlock di sini',
   sub2unlock: "Tempel link Sub2Unlock di sini",
   sub4unlock: "Tempel link Sub4Unlock di sini",
   universal: "Tempel link Universal Bypass di sini"
@@ -1441,12 +1452,13 @@ startProgress();
       success = !!(json && json.status);
       bypassed = json && json.bypassed_url;
     } else if (
-  currentType === "move2link" ||
-  currentType === "bicolink" ||
-  currentType === "adsafe" ||
-  currentType === "sub2unlock" ||
-  currentType === "sub4unlock" ||
-  currentType === "arahlink"
+ currentType === "move2link" ||
+currentType === "bicolink" ||
+currentType === "adsafe" ||
+currentType === "sub2unlock" ||
+currentType === "sub4unlock" ||
+currentType === "link2unlock" ||
+currentType === "arahlink"
 ) {
   success = !!(json && (json.status || json.success));
   bypassed = json && (

@@ -1594,41 +1594,52 @@ async function loadFeedbackAdmin() {
     let html = '';
 
     data.feedbacks.forEach(fb => {
-      const date = new Date(fb.time);
-      const timeStr = date.toLocaleString('id-ID', {
+  const date = new Date(fb.time);
+
+  const timeStr = isNaN(date.getTime())
+    ? '-'
+    : date.toLocaleString('id-ID', {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',
         minute: '2-digit'
       });
 
-      html += `
-        <div class="feedback-item">
-          <div class="feedback-head">
-            <span class="feedback-name">${fb.name}</span>
-            <span class="feedback-time">${timeStr}</span>
-          </div>
+  html += `
+    <div class="feedback-item">
+      <div class="feedback-head">
+        <span class="feedback-name">${escapeHTML(fb.name)}</span>
+        <span class="feedback-time">${escapeHTML(timeStr)}</span>
+      </div>
 
-          <div class="feedback-msg">"${fb.message}"</div>
-          <div class="feedback-ip">🌐 IP: ${fb.ip}</div>
+      <div class="feedback-msg">"${escapeHTML(fb.message)}"</div>
+      <div class="feedback-ip">🌐 IP: ${escapeHTML(fb.ip)}</div>
 
-          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
-            <button
-  onclick="hapusSatuFeedback('${fb.id}')"
-  style="width:auto;height:36px;padding:0 14px;margin:0;background:#3a2028;color:#ff8888;border:1px solid #63333b;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
-  🗑️ HAPUS
-</button>
-          </div>
-        </div>
-      `;
-    });
+      <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+        <button
+          class="hapus-feedback-btn"
+          data-id="${escapeHTML(fb.id)}"
+          style="width:auto;height:36px;padding:0 14px;margin:0;background:#3a2028;color:#ff8888;border:1px solid #63333b;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
+          🗑️ HAPUS
+        </button>
+      </div>
+    </div>
+  `;
+});
 
-    box.innerHTML = html;
-    showStatus('✅ ' + data.total + ' feedback dimuat', 'off');
+box.innerHTML = html;
 
-  } catch (err) {
-    box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ Error: ' + err.message + '</div>';
-  }
+box.querySelectorAll('.hapus-feedback-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    hapusSatuFeedback(btn.dataset.id);
+  });
+});
+
+showStatus('✅ ' + data.total + ' feedback dimuat', 'off');
+
+} catch (err) {
+  box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ Error: ' + err.message + '</div>';
+}
 }
 
 // ==========================================
@@ -1762,33 +1773,50 @@ async function loadUpdatesAdmin() {
 
     let html = '';
     updates.forEach(item => {
-      const date = new Date(item.time);
-      const timeStr = date.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-      
-html += `
-  <div class="update-admin-item">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
-      <div class="update-admin-title">${item.title}</div>
-      <span style="font-size:10px;background:#7d43ff;padding:3px 8px;border-radius:10px;white-space:nowrap;">
-        v${String(item.version || '1.0.0').replace(/^v/i, '')}
-      </span>
+  const date = new Date(item.time);
+
+  const timeStr = isNaN(date.getTime())
+    ? '-'
+    : date.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+  html += `
+    <div class="update-admin-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+        <div class="update-admin-title">${escapeHTML(item.title)}</div>
+
+        <span style="font-size:10px;background:#7d43ff;padding:3px 8px;border-radius:10px;white-space:nowrap;">
+          v${escapeHTML(String(item.version || '1.0.0').replace(/^v/i, ''))}
+        </span>
+      </div>
+
+      <div class="update-admin-time">🕒 ${escapeHTML(timeStr)}</div>
+      <div class="update-admin-content">${escapeHTML(item.content)}</div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+        <button
+          class="hapus-update-btn"
+          data-id="${escapeHTML(item.id)}"
+          style="width:auto;height:36px;padding:0 14px;margin:0;background:#3a2028;color:#ff8888;border:1px solid #63333b;border-radius:9px;font-size:12px;font-weight:700;">
+          🗑️ Hapus
+        </button>
+      </div>
     </div>
+  `;
+});
 
-    <div class="update-admin-time">🕒 ${timeStr}</div>
-    <div class="update-admin-content">${item.content}</div>
+box.innerHTML = html;
 
-    <div style="display:flex;justify-content:flex-end;margin-top:12px;">
-      <button
-        onclick="hapusUpdate('${item.id}')"
-        style="width:auto;height:36px;padding:0 14px;margin:0;background:#3a2028;color:#ff8888;border:1px solid #63333b;border-radius:9px;font-size:12px;font-weight:700;">
-        🗑️ Hapus
-      </button>
-    </div>
-  </div>
-`;
+box.querySelectorAll('.hapus-update-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    hapusUpdate(btn.dataset.id);
+  });
+});
 
-    });
-    box.innerHTML = html;
     showStatus('✅ ' + updates.length + ' update dimuat', 'off');
   } catch (err) {
     box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ Error: ' + err.message + '</div>';
@@ -1874,6 +1902,19 @@ function bukaAplikasi() {
   const url = 'https://bypass-6tf.pages.dev/?admin=' + encodeURIComponent(key1) + '&key2=' + encodeURIComponent(key2);
   window.open(url, '_blank');
   showStatus('✅ Aplikasi dibuka di tab baru (Mode Admin)', 'off');
+}
+
+  // ==========================================
+// HTML ESCAPE - KEAMANAN XSS
+// ==========================================
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
 }
 
 // ==========================================

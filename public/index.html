@@ -2378,7 +2378,7 @@ async function cekUpdateBaru() {
       if (notifDrawer) notifDrawer.style.display = 'block';
 
       // Tampilkan Toast (opsional, bisa dihapus jika terlalu berisik)
-      toast(`🆕 Update Baru (${latestUpdate.version || 'v1.0.0'}): ${latestUpdate.title}`);
+      toast(`🆕 Update Baru (v${String(latestUpdate.version || '1.0.0').replace(/^v/i, '')}): ${latestUpdate.title}`);
       
     } else {
       // Jika sudah dilihat, sembunyikan titik merah

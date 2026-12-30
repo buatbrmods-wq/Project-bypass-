@@ -41,6 +41,10 @@ const ENDPOINTS = {
     path: 'bicolink',
     domain: 'eu'
   },
+  link2unlock: {
+  path: 'link2unlock',
+  domain: 'com'
+ },
   sub2unlock: {
     path: 'sub2unlock',
     domain: 'eu'

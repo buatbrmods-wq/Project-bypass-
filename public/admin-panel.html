@@ -1511,17 +1511,26 @@ async function konfirmasiPanic(action) {
 async function loadUsers() {
   const key1 = $('key1').value.trim();
   const key2 = $('key2').value.trim();
-  if (!key1 || !key2) return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci dulu!', 'error');
+  }
 
   const box = $('usersContent');
   box.innerHTML = '<div style="color:#8d91a2;text-align:center;padding:20px;">⏳ Memuat user...</div>';
 
   try {
-    const res = await fetch(API_BASE + '/api/users?key1=' + encodeURIComponent(key1) + '&key2=' + encodeURIComponent(key2), { cache: 'no-store' });
+    const res = await fetch(
+      API_BASE + '/api/users?key1=' + encodeURIComponent(key1) +
+      '&key2=' + encodeURIComponent(key2),
+      { cache: 'no-store' }
+    );
+
     const data = await res.json();
 
     if (!res.ok) {
-      box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ ' + (data.error || 'Gagal') + '</div>';
+      box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ ' +
+        escapeHTML(data.error || 'Gagal') + '</div>';
       return;
     }
 
@@ -1532,33 +1541,53 @@ async function loadUsers() {
 
     let html = `
       <div class="user-summary">
-        <div class="item"><div class="num">${data.total}</div><div class="label">Total Log</div></div>
-        <div class="item"><div class="num">${data.uniqueIPs}</div><div class="label">IP Unik</div></div>
+        <div class="item">
+          <div class="num">${escapeHTML(data.total)}</div>
+          <div class="label">Total Log</div>
+        </div>
+        <div class="item">
+          <div class="num">${escapeHTML(data.uniqueIPs)}</div>
+          <div class="label">IP Unik</div>
+        </div>
       </div>
     `;
 
     data.logs.forEach(log => {
       const date = new Date(log.time);
-      const timeStr = date.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+      const timeStr = isNaN(date.getTime())
+        ? '-'
+        : date.toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
       html += `
         <div class="user-item">
           <div class="user-head">
-            <span class="user-device">${log.device}</span>
-            <span class="user-time">${timeStr}</span>
+            <span class="user-device">${escapeHTML(log.device)}</span>
+            <span class="user-time">${escapeHTML(timeStr)}</span>
           </div>
-          <div class="user-ip">🌐 IP: ${log.ip}</div>
-          <div class="user-ua">${log.ua}</div>
-          <div style="font-size:10px;color:#8b5cff;font-weight:700;margin-top:4px;">👁️ ${log.visits || 1}x kunjungan</div>
+          <div class="user-ip">🌐 IP: ${escapeHTML(log.ip)}</div>
+          <div class="user-ua">${escapeHTML(log.ua)}</div>
+          <div style="font-size:10px;color:#8b5cff;font-weight:700;margin-top:4px;">
+            👁️ ${escapeHTML(log.visits || 1)}x kunjungan
+          </div>
         </div>
       `;
     });
 
     box.innerHTML = html;
-    showStatus('✅ ' + data.total + ' user dimuat', 'off');
+    showStatus('✅ ' + escapeHTML(data.total) + ' user dimuat', 'off');
+
   } catch (err) {
-    box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ Error: ' + err.message + '</div>';
+    box.innerHTML = '<div style="color:#ff8888;text-align:center;padding:20px;">❌ Error: ' +
+      escapeHTML(err.message) + '</div>';
   }
 }
+
 
   // ==========================================
 // FEEDBACK ADMIN

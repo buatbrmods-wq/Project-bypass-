@@ -21,6 +21,7 @@ const SERVICES = [
   'move2link',
   'adsafe',
   'bicolink',
+  'link2unlock',
   'sub2unlock',
   'sub4unlock',
   'universal'

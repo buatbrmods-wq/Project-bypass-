@@ -125,11 +125,29 @@ try {
       const dataJson = JSON.parse(data);
       
       // Perbaikan: Anggap sukses jika ada status:true ATAU ada link hasilnya
-      const isSuccess = (dataJson && dataJson.status === true) || 
-                        (dataJson && dataJson.bypassed_url) || 
-                        (dataJson && dataJson.bypassed_urls) ||
-                        (dataJson && dataJson.url) ||
-                        (dataJson && dataJson.result);
+      const hasResult = Boolean(
+  dataJson &&
+  (
+    dataJson.bypassed_url ||
+    (Array.isArray(dataJson.bypassed_urls) && dataJson.bypassed_urls.length > 0) ||
+    dataJson.url ||
+    dataJson.result
+  )
+);
+
+const explicitlyFailed =
+  dataJson?.status === false ||
+  dataJson?.success === false ||
+  Boolean(dataJson?.error);
+
+const isSuccess =
+  response.ok &&
+  !explicitlyFailed &&
+  (
+    dataJson?.status === true ||
+    dataJson?.success === true ||
+    hasResult
+  );
       
       if (isSuccess) {
         const today = new Date().toISOString().split('T')[0];

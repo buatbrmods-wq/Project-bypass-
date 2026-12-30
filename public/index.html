@@ -1294,9 +1294,16 @@ document.querySelectorAll(".service").forEach(card => {
 });
 
 $("close").onclick = () => modal.classList.remove("show");
-modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("show"); });
+
+// Modal hanya bisa ditutup lewat tombol X
+modal.addEventListener("click", e => {
+  e.stopPropagation();
+});
+
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && modal.classList.contains("show")) modal.classList.remove("show");
+  if (e.key === "Escape" && modal.classList.contains("show")) {
+    e.preventDefault();
+  }
 });
 
 // ==========================================

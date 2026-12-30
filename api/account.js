@@ -356,10 +356,10 @@ export default async function accountHandler(request, env) {
       error: 'Action tidak dikenal.'
     }, 400);
 
-  } catch (error) {
+    } catch (error) {
     console.error('Account API error:', error);
 
-    return json({
+    return response({
       success: false,
       error: 'Terjadi kesalahan pada server.',
       detail: String(error?.message || error)

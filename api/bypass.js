@@ -203,24 +203,35 @@ await sendTelegram(msg, env);
 
     return new Response(data, { status: response.status, headers: cors });
 
-  } catch (err) {
+} catch (err) {
   // --- GAGAL TOTAL (Server Crash / Timeout) ---
-  const isBadGateway = err.message.includes('502') || err.message.includes('Bad Gateway');
-  
-  // Pesan yang tampil ke user (lebih ramah)
-  const userMessage = isBadGateway 
-    ? "Server Theresav sedang sibuk (502). Silakan coba beberapa saat lagi." 
-    : err.message;
+  const errorText = String(err?.message || 'Unknown error');
 
-  // Notif Telegram
-  const msg = `🚨 *BYPASS GAGAL (ERROR SYSTEM)*\n\n` +
-              `📌 *Service:* ${type.toUpperCase()}\n` +
-              `🔗 *Link:* ${targetUrl.substring(0, 50)}...\n` +
-              `❌ *Error:* ${err.message}\n` +
-              `🌐 *IP:* ${ip}`;
+  const isBadGateway =
+    errorText.includes('502') ||
+    errorText.includes('Bad Gateway');
+
+  // Pesan aman untuk pengguna
+  const userMessage = isBadGateway
+    ? 'Server Theresav sedang sibuk (502). Silakan coba beberapa saat lagi.'
+    : 'Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.';
+
+  // Notifikasi Telegram
+  const msg =
+    `🚨 *BYPASS GAGAL (ERROR SYSTEM)*\n\n` +
+    `📌 *Service:* ${String(type).toUpperCase()}\n` +
+    `🔗 *Link:* ${String(targetUrl).substring(0, 50)}...\n` +
+    `❌ *Error:* ${errorText.substring(0, 500)}\n` +
+    `🌐 *IP:* ${String(ip)}`;
+
   await sendTelegram(msg, env);
 
-  // Balas ke web dengan pesan yang ramah
-  return new Response(JSON.stringify({ error: userMessage }), { status: 500, headers: cors });
-  }
-  }
+  // Balas ke website
+  return new Response(
+    JSON.stringify({ error: userMessage }),
+    {
+      status: 500,
+      headers: cors
+    }
+  )
+}};

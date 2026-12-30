@@ -12,6 +12,7 @@ const VALID_SERVICES = [
   'arahlink',
   'bicolink',
   'adsafe',
+  'link2unlock',
   'sub2unlock',
   'sub4unlock',
   'universal'

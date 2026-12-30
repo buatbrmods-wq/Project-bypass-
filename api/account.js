@@ -112,8 +112,8 @@ async function seedOwner(redis, env) {
 
   if (!username || !password) return;
 
-  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-    throw new Error('OWNER_USERNAME tidak valid');
+  if (!/^[a-z0-9_ ]{3,20}$/.test(username)) {
+  throw new Error('OWNER_USERNAME tidak valid');
   }
 
   if (password.length < 8) {

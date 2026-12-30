@@ -1,6 +1,16 @@
 // api/admin-auth.js
 // Verifikasi akses Admin + Notifikasi Telegram
 
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
 async function sendTelegram(text, env) {
   const token = env.TELEGRAM_TOKEN;
   const chatId = env.TELEGRAM_CHAT_ID;
@@ -77,12 +87,12 @@ export default async (request, env) => {
     });
 
     const message =
-      `🚨 <b>PERCOBAAN LOGIN ADMIN GAGAL</b>\n\n` +
-      `⚠️ <b>Status:</b> Password salah\n` +
-      `🌐 <b>IP Address:</b> ${ip}\n` +
-      `📱 <b>Device:</b> ${device.substring(0, 300)}\n` +
-      `⏰ <b>Waktu:</b> ${time} WIB\n\n` +
-      `🔐 Seseorang mencoba masuk ke Admin Panel.`;
+  `🚨 <b>PERCOBAAN LOGIN ADMIN GAGAL</b>\n\n` +
+  `⚠️ <b>Status:</b> Password salah\n` +
+  `🌐 <b>IP Address:</b> ${escapeHTML(ip)}\n` +
+  `📱 <b>Device:</b> ${escapeHTML(device.substring(0, 300))}\n` +
+  `⏰ <b>Waktu:</b> ${escapeHTML(time)} WIB\n\n` +
+  `🔐 Seseorang mencoba masuk ke Admin Panel.`;
 
     await sendTelegram(message, env);
 

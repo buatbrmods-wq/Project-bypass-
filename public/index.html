@@ -788,6 +788,14 @@ body.has-broadcast{padding-top:60px}
       <div class="info"><b>ADLINKSUMO BYPASS</b><small>Bypass Link • Fast</small></div>
       <div class="arrow">›</div>
     </div>
+    <div class="service" style="--accent:#2563eb" data-type="arahlink">
+  <div class="icon">≡★</div>
+  <div class="info">
+    <b>ARAHLINK BYPASS</b>
+    <small>Bypass Link • Fast</small>
+  </div>
+  <div class="arrow">›</div>
+    </div>
     <div class="service" style="--accent:#ffc515" data-type="sfl">
       <div class="icon">≡★</div>
       <div class="info"><b>SFL BYPASS</b><small>Bypass Link • Fast</small></div>
@@ -1191,7 +1199,7 @@ function cekService(serviceId) {
       adlink: 'AdLinkSumo', sfl: 'SFL', delta: 'Delta',
       linkvertise: 'Linkvertise', move2link: 'Move2Link', bicolink: 'Bicolink', adsafe: 'Adsafe',
       sub2unlock: 'Sub2Unlock', sub4unlock: 'Sub4Unlock',
-      universal: 'Universal'
+      universal: 'Universal', arahlink: 'ArahLink'
     };
 
     text.textContent = 'Layanan ' + (names[serviceId] || serviceId) + ' sedang tidak tersedia.';
@@ -1212,6 +1220,7 @@ function cekService(serviceId) {
 // ==========================================
 const ENDPOINTS = {
   adlink: 'adlink',
+  arahlink: 'arahlink',
   sfl: 'sfl',
   delta: 'izen',
   linkvertise: 'linkvertise',
@@ -1225,6 +1234,7 @@ const ENDPOINTS = {
 
 const SERVICE_NAMES = {
   adlink: "AdLinkSumo Bypass",
+  arahlink: 'ArahLink Bypass',
   sfl: "SFL Bypass",
   delta: "Delta Bypass",
   linkvertise: "Linkvertise Bypass",
@@ -1233,11 +1243,12 @@ const SERVICE_NAMES = {
   adsafe: "Adsafe Bypass",
   sub2unlock: "Sub2Unlock Bypass",
   sub4unlock: "Sub4Unlock Bypass",
-  universal: "Universal Bypass"
+  universal: "Universal Bypass"  
 };
 
 const SERVICE_PLACEHOLDERS = {
   adlink: "Tempel link AdLinkSumo di sini",
+  arahlink: "Tempel link ArahLink di sini",
   sfl: "Tempel link SFL di sini",
   delta: "Tempel link DeltaBypass di sini",
   linkvertise: "Tempel link Linkvertise di sini",
@@ -1429,8 +1440,15 @@ startProgress();
     } else if (currentType === "linkvertise") {
       success = !!(json && json.status);
       bypassed = json && json.bypassed_url;
-    } else if (currentType === "move2link" || currentType === "bicolink" || currentType === "adsafe" || currentType === "sub2unlock" || currentType === "sub4unlock") {
-  success = !!(json && json.status);
+    } else if (
+  currentType === "move2link" ||
+  currentType === "bicolink" ||
+  currentType === "adsafe" ||
+  currentType === "sub2unlock" ||
+  currentType === "sub4unlock" ||
+  currentType === "arahlink"
+) {
+  success = !!(json && (json.status || json.success));
   bypassed = json && (
     json.bypassed_url ||
     (json.bypassed_urls && json.bypassed_urls[0]) ||
@@ -1453,6 +1471,7 @@ startProgress();
     $("creator").textContent = json.creator ||
       (currentType === "delta" ? "DeltaBypass" :
        currentType === "move2link" ? "Blickrosë" :
+       currentType === "arahlink" ? "ArahLink" :
        currentType === "universal" ? "UniversalBypass" : "-");
     $("time").textContent = json.execution_time_ms
       ? json.execution_time_ms + " ms"
@@ -1672,7 +1691,8 @@ function finishProgress(success, text) {
 // STATISTIK PRIBADI USER
 // ==========================================
 const SERVICE_NAMES_SHORT = {
-  adlink: 'AdLinkSumo', sfl: 'SFL', delta: 'Delta',
+  adlink: 'AdLinkSumo', arahlink: 'ArahLink', sfl: 'SFL', delta: 'Delta',
+  move2link: 'Move2Link', adsafe: 'Adsafe',
   linkvertise: 'Linkvertise', bicolink: 'Bicolink',
   sub2unlock: 'Sub2Unlock', sub4unlock: 'Sub4Unlock', universal: 'Universal'
 };

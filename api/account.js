@@ -3,7 +3,7 @@
 import { Redis } from '@upstash/redis/cloudflare';
 
 const SESSION_TTL = 7 * 24 * 60 * 60;
-const PASSWORD_ITERATIONS = 120000;
+const PASSWORD_ITERATIONS = 100000;
 
 const cors = {
   'Access-Control-Allow-Origin': '*',

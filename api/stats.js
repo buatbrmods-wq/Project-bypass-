@@ -3,6 +3,15 @@
 
 import { Redis } from '@upstash/redis/cloudflare';
 
+// ==========================================
+// TANGGAL WIB
+// ==========================================
+function getWIBDate(date = new Date()) {
+  return new Date(date.getTime() + 7 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
 const SERVICES = [
   'adlink',
   'arahlink',
@@ -49,7 +58,7 @@ export default async (request, env, ctx) => {
   }
 
   const now = new Date();
-  const today = now.toISOString().split('T')[0];
+  const today = getWIBDate(now);
 
   // ==========================================
   // TOTAL HARI INI
@@ -68,9 +77,9 @@ export default async (request, env, ctx) => {
   // ==========================================
   const last7 = [];
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(now);
-    d.setDate(d.getDate() - i);
-    const dateStr = d.toISOString().split('T')[0];
+    const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+d.setUTCDate(d.getUTCDate() - i);
+const dateStr = d.toISOString().split('T')[0];
     const count = await redis.get(`stats_bypass_${dateStr}`) || 0;
     const users = await redis.scard(`stats_users_${dateStr}`) || 0;
     last7.push({ date: dateStr, count: parseInt(count), users: parseInt(users) });

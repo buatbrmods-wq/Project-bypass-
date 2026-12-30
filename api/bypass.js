@@ -107,8 +107,13 @@ try {
   const response = await fetch(theresavUrl, {
     method: 'GET',
     headers: endpointConfig.domain === 'com'
-      ? { 'x-api-key': env.THERESAV_API_KEY }
-      : { 'x-apikey': env.THERESAV_API_KEY }
+  ? {
+      'x-api-key': env.THERESAV_API_KEY,
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
+    }
+  : {
+      'x-apikey': env.THERESAV_API_KEY
+  }
   });
 
     const data = await response.text();

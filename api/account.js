@@ -359,9 +359,10 @@ export default async function accountHandler(request, env) {
   } catch (error) {
     console.error('Account API error:', error);
 
-    return response({
+    return json({
       success: false,
-      error: 'Terjadi kesalahan server. Silakan coba lagi.'
+      error: 'Terjadi kesalahan pada server.',
+      detail: String(error?.message || error)
     }, 500);
   }
 }

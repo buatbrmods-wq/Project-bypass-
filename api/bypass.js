@@ -3,6 +3,15 @@
 
 import { Redis } from '@upstash/redis/cloudflare';
 
+// ==========================================
+// TANGGAL WIB
+// ==========================================
+function getWIBDate(date = new Date()) {
+  return new Date(date.getTime() + 7 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
 const ENDPOINTS = {
   adlink: {
     path: 'adlinksumo',
@@ -150,7 +159,7 @@ const isSuccess =
   );
       
       if (isSuccess) {
-        const today = new Date().toISOString().split('T')[0];
+        const today = getWIBDate();
         await redis.incr(`stats_bypass_${today}`);
         await redis.incr(`stats_service_${type}_${today}`);
         await redis.incr(`stats_total_bypass`);

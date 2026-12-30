@@ -2161,6 +2161,7 @@ async function kirimFeedback() {
 
 const UPDATES_API = VERCEL_BASE + '/api/updates';
 const UPDATE_SEEN_KEY = 'sd_last_update_seen';
+const UPDATE_NOTIFIED_KEY = 'sd_last_update_notified';
 
 // ID unik setiap pengumuman
 function getUpdateKey(item) {
@@ -2343,7 +2344,7 @@ async function loadUpdates() {
 // Periksa ketika website dibuka
 setTimeout(cekUpdateBaru, 3000);
 
-// Periksa berkala jika admin mengumumkan update baru
+// Periksa berkala setiap 30 detik
 setInterval(cekUpdateBaru, 30000);
 
 
@@ -2352,44 +2353,55 @@ setInterval(cekUpdateBaru, 30000);
 // ==========================================
 async function cekUpdateBaru() {
   try {
-    const res = await fetch(VERCEL_BASE + '/api/updates', { cache: 'no-store' });
+    const res = await fetch(UPDATES_API, {
+      cache: 'no-store'
+    });
+
+    if (!res.ok) throw new Error('Gagal mengambil update');
+
     const data = await res.json();
     const updates = data.updates || [];
 
-    if (updates.length === 0) return;
+    if (!updates.length) {
+      setUpdateNotification(false);
+      return;
+    }
 
-    // Ambil update terbaru
     const latestUpdate = updates[0];
-    
-    // Ubah versi di Drawer
-    const drawerVersionEl = document.getElementById('drawerVersion');
-    if (drawerVersionEl && latestUpdate.version) {
-      drawerVersionEl.textContent = latestUpdate.version;
+    const latestKey = getUpdateKey(latestUpdate);
+    const lastSeen = localStorage.getItem(UPDATE_SEEN_KEY);
+    const lastNotified = localStorage.getItem(UPDATE_NOTIFIED_KEY);
+
+    const versionEl = document.getElementById('drawerVersion');
+
+    if (versionEl && latestUpdate.version) {
+      versionEl.textContent = latestUpdate.version;
     }
 
-    const lastSeenId = localStorage.getItem('sd_last_update_seen');
-    const notifMenu = document.getElementById('notifDotMenu');
-    const notifDrawer = document.getElementById('notifDotDrawer');
+    const updatePage = document.getElementById('page-update');
 
-    // Jika update terbaru BELUM dilihat
-    if (latestUpdate.id !== lastSeenId) {
-      // Tampilkan Titik Merah
-      if (notifMenu) notifMenu.style.display = 'block';
-      if (notifDrawer) notifDrawer.style.display = 'block';
-
-      // Tampilkan Toast (opsional, bisa dihapus jika terlalu berisik)
-      toast(`🆕 Update Baru (v${String(latestUpdate.version || '1.0.0').replace(/^v/i, '')}): ${latestUpdate.title}`);
-      
-    } else {
-      // Jika sudah dilihat, sembunyikan titik merah
-      if (notifMenu) notifMenu.style.display = 'none';
-      if (notifDrawer) notifDrawer.style.display = 'none';
+    if (updatePage && updatePage.classList.contains('active')) {
+      markUpdatesAsRead(latestUpdate);
+      return;
     }
-  } catch (err) {}
+
+    // Titik merah hanya jika belum dibaca
+    const unread = latestKey !== lastSeen;
+    setUpdateNotification(unread);
+
+    // Toast hanya sekali untuk setiap update
+    if (latestKey !== lastNotified) {
+      toast(
+        `🆕 Update Baru (v${String(latestUpdate.version || '1.0.0').replace(/^v/i, '')}): ${latestUpdate.title}`
+      );
+
+      localStorage.setItem(UPDATE_NOTIFIED_KEY, latestKey);
+    }
+
+  } catch (err) {
+    console.error('Cek update gagal:', err);
+  }
 }
-
-// Panggil saat web dibuka
-setTimeout(cekUpdateBaru, 3000);
 
   
 </script>

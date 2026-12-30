@@ -3,7 +3,19 @@
 
 import { Redis } from '@upstash/redis/cloudflare';
 
-const VALID_SERVICES = ['adlink', 'sfl', 'delta', 'linkvertise', 'move2link', 'bicolink', 'sub2unlock', 'sub4unlock', 'universal'];
+const VALID_SERVICES = [
+  'adlink',
+  'sfl',
+  'delta',
+  'linkvertise',
+  'move2link',
+  'arahlink',
+  'bicolink',
+  'adsafe',
+  'sub2unlock',
+  'sub4unlock',
+  'universal'
+];
 
 export default async (request, env, ctx) => {
   // Setup CORS

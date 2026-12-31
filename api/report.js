@@ -196,10 +196,10 @@ export default async function(request, env) {
           }
         }
 
-        return json({
-          success: false,
-          error: 'Laporan tidak ditemukan atau bukan milik kamu'
-        }, 404);
+          return json({
+          success: true,
+          message: 'Laporan sudah tidak tersedia atau berhasil dihapus'
+        });
       }
       
 // HAPUS LAPORAN (ADMIN)

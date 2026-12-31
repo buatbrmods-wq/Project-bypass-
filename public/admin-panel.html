@@ -256,7 +256,7 @@ button:active { transform: scale(.98); }
   justify-content: space-around;
   align-items: center;
   z-index: 100;
-  padding: 0 8px;
+  padding: 0 5px;
   box-shadow: 0 -4px 20px rgba(0,0,0,.4);
 }
 .nav-item {
@@ -266,7 +266,8 @@ button:active { transform: scale(.98); }
   justify-content: center;
   gap: 4px;
   flex: 1;
-  padding: 8px 4px;
+  min-width: 0;
+  padding: 8px 2px;
   background: transparent;
   border: 0;
   border-radius: 14px;
@@ -281,22 +282,75 @@ button:active { transform: scale(.98); }
 }
 .nav-item.active {
   color: #b45cff;
-  background: rgba(180, 92, 255, 0.1);
+  background: rgba(180,92,255,.1);
 }
-.nav-item:active { transform: scale(.95); }
 .nav-icon {
   font-size: 22px;
   line-height: 1;
-  transition: .2s;
-}
-.nav-item.active .nav-icon {
-  transform: scale(1.15);
-  filter: drop-shadow(0 0 8px rgba(180,92,255,.6));
 }
 .nav-label {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: .2px;
+  white-space: nowrap;
+}
+
+/* MENU LAINNYA */
+.more-menu {
+  display: none;
+  position: fixed;
+  bottom: 82px;
+  left: 12px;
+  right: 12px;
+  z-index: 101;
+  background: #191d2a;
+  border: 1px solid #303448;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 8px 35px rgba(0,0,0,.6);
+  max-height: 65vh;
+  overflow-y: auto;
+}
+.more-menu.show {
+  display: block;
+  animation: menuUp .2s ease;
+}
+@keyframes menuUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.more-menu-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #aab0c3;
+  margin-bottom: 14px;
+}
+.more-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.more-option {
+  background: #222637;
+  border: 1px solid #303448;
+  border-radius: 13px;
+  min-height: 76px;
+  padding: 10px 4px;
+  margin: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #c5c9d8;
+  font-size: 11px;
+}
+.more-option:active {
+  background: #35264c;
+  transform: scale(.96);
+}
+.more-option span:first-child {
+  font-size: 23px;
 }
 
 /* Divider */
@@ -556,54 +610,57 @@ button:active { transform: scale(.98); }
 
   <!-- STATUS -->
   <div class="status" id="status"></div>
-
+</div>
+  
+<!-- MENU LAINNYA -->
+<div class="more-menu" id="moreMenu">
+  <div class="more-menu-title">MENU ADMIN LAINNYA</div>
+  <div class="more-menu-grid">
+    <button class="more-option" onclick="switchTab('health', this, true)">
+      <span>🩺</span><span>Health</span>
+    </button>
+    <button class="more-option" onclick="switchTab('contact', this, true)">
+      <span>📞</span><span>Kontak</span>
+    </button>
+    <button class="more-option" onclick="switchTab('info', this, true)">
+      <span>ℹ️</span><span>Info</span>
+    </button>
+    <button class="more-option" onclick="switchTab('users', this, true)">
+      <span>👥</span><span>User</span>
+    </button>
+    <button class="more-option" onclick="switchTab('feedback', this, true)">
+      <span>📝</span><span>Feedback</span>
+    </button>
+    <button class="more-option" onclick="switchTab('reports', this, true)">
+      <span>🚩</span><span>Report Bug</span>
+    </button>
+    <button class="more-option" onclick="switchTab('updates', this, true)">
+      <span>🆕</span><span>Update</span>
+    </button>
+  </div>
 </div>
 
-  <!-- BOTTOM NAVIGATION -->
+<!-- BOTTOM NAVIGATION -->
 <div class="bottom-nav">
-  <button class="nav-item active" data-tab="broadcast" onclick="switchTab('broadcast', this)">
+  <button class="nav-item active" onclick="switchTab('broadcast', this)">
     <div class="nav-icon">📢</div>
     <div class="nav-label">Broadcast</div>
   </button>
-  <button class="nav-item" data-tab="service" onclick="switchTab('service', this)">
+  <button class="nav-item" onclick="switchTab('service', this)">
     <div class="nav-icon">⚙️</div>
     <div class="nav-label">Service</div>
   </button>
-  <button class="nav-item" data-tab="stats" onclick="switchTab('stats', this)">
+  <button class="nav-item" onclick="switchTab('stats', this)">
     <div class="nav-icon">📊</div>
     <div class="nav-label">Statistik</div>
   </button>
-  <button class="nav-item" data-tab="health" onclick="switchTab('health', this)">
-    <div class="nav-icon">🩺</div>
-    <div class="nav-label">Health</div>
-  </button>
-  <button class="nav-item" data-tab="contact" onclick="switchTab('contact', this)">
-    <div class="nav-icon">📞</div>
-    <div class="nav-label">Kontak</div>
-  </button>
-  <button class="nav-item" data-tab="info" onclick="switchTab('info', this)">
-  <div class="nav-icon">ℹ️</div>
-  <div class="nav-label">Info</div>
-  </button>
-  <button class="nav-item" data-tab="users" onclick="switchTab('users', this)">
-  <div class="nav-icon">👥</div>
-  <div class="nav-label">User</div>
-  </button>
-  <button class="nav-item" data-tab="feedback" onclick="switchTab('feedback', this)">
-  <div class="nav-icon">📝</div>
-  <div class="nav-label">Feedback</div>
-  </button>
-  <button class="nav-item" data-tab="reports" onclick="switchTab('reports', this)">
-  <div class="nav-icon">🚩</div>
-  <div class="nav-label">Report Bug</div>
-  </button>
-  <button class="nav-item" data-tab="updates" onclick="switchTab('updates', this)">
-  <div class="nav-icon">🆕</div>
-  <div class="nav-label">Update</div>
-  </button>
-  <button class="nav-item" data-tab="emergency" onclick="switchTab('emergency', this)">
+  <button class="nav-item" onclick="switchTab('emergency', this)">
     <div class="nav-icon">🚨</div>
-    <div class="nav-label">Emerg.</div>
+    <div class="nav-label">Emergency</div>
+  </button>
+  <button class="nav-item" id="moreNav" onclick="toggleMoreMenu()">
+    <div class="nav-icon">☰</div>
+    <div class="nav-label">Lainnya</div>
   </button>
 </div>
 
@@ -641,50 +698,92 @@ window.fetch = function(resource, options = {}) {
 // ==========================================
 // TAB SWITCH
 // ==========================================
-function switchTab(tabName, el) {
-  // Sembunyikan semua tab
+function toggleMoreMenu() {
+  const menu = $('moreMenu');
+  const nav = $('moreNav');
+
+  menu.classList.toggle('show');
+  nav.classList.toggle('active', menu.classList.contains('show'));
+}
+
+function switchTab(tabName, el, fromMore = false) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  // Tampilkan tab yang dipilih
+
   const target = document.getElementById('tab-' + tabName);
   if (target) target.classList.add('active');
 
-  // Update nav item
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  el.classList.add('active');
 
-  // Auto-load data sesuai tab
+  $('moreMenu').classList.remove('show');
+
+  const moreIcons = {
+    health: '🩺',
+    contact: '📞',
+    info: 'ℹ️',
+    users: '👥',
+    feedback: '📝',
+    reports: '🚩',
+    updates: '🆕'
+  };
+
+  const moreLabels = {
+    health: 'Health',
+    contact: 'Kontak',
+    info: 'Info',
+    users: 'User',
+    feedback: 'Feedback',
+    reports: 'Report Bug',
+    updates: 'Update'
+  };
+
+  const moreNav = $('moreNav');
+
+  if (fromMore) {
+    moreNav.classList.add('active');
+    moreNav.querySelector('.nav-icon').textContent = moreIcons[tabName] || '☰';
+    moreNav.querySelector('.nav-label').textContent = moreLabels[tabName] || 'Lainnya';
+  } else {
+    el.classList.add('active');
+    moreNav.querySelector('.nav-icon').textContent = '☰';
+    moreNav.querySelector('.nav-label').textContent = 'Lainnya';
+  }
+
   if (tabName === 'stats') {
     const k1 = $('key1').value.trim();
     const k2 = $('key2').value.trim();
     if (k1 && k2) loadStats();
   }
+
   if (tabName === 'health') {
     const k1 = $('key1').value.trim();
     const k2 = $('key2').value.trim();
     if (k1 && k2) loadHealth();
   }
-  if ( tabName === 'info') {
+
+  if (tabName === 'info') {
     const k1 = $('key1').value.trim();
     const k2 = $('key2').value.trim();
     if (k1 && k2) loadInfoAdmin();
   }
+
   if (tabName === 'users') {
     const k1 = $('key1').value.trim();
     const k2 = $('key2').value.trim();
     if (k1 && k2) loadUsers();
   }
-  if (tabName === 'feedback') {
-  const k1 = $('key1').value.trim();
-  const k2 = $('key2').value.trim();
-  if (k1 && k2) loadFeedbackAdmin();
-  }
-  if (tabName === 'reports') {
-  const k1 = $('key1').value.trim();
-  const k2 = $('key2').value.trim();
-  if (k1 && k2) loadReportsAdmin();
-  }
- }
 
+  if (tabName === 'feedback') {
+    const k1 = $('key1').value.trim();
+    const k2 = $('key2').value.trim();
+    if (k1 && k2) loadFeedbackAdmin();
+  }
+
+  if (tabName === 'reports') {
+    const k1 = $('key1').value.trim();
+    const k2 = $('key2').value.trim();
+    if (k1 && k2) loadReportsAdmin();
+  }
+}
 
 // ==========================================
 // STATUS

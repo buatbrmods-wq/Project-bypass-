@@ -1252,8 +1252,13 @@ function toast(text){
 
 function debug(text){
   const el = $("debugBody");
-  if (typeof text === 'object') el.textContent = JSON.stringify(text, null, 2);
-  else el.textContent = text;
+  if (typeof text === 'object') {
+  el.textContent = JSON.stringify(text, (key, value) => {
+    return key.toLowerCase() === 'creator' ? 'secretdev' : value;
+  }, 2);
+} else {
+  el.textContent = text;
+  }
   if (text && typeof text === 'string' && (text.includes('error') || text.includes('Error'))) {
     el.style.display = "block";
   }
@@ -1767,11 +1772,7 @@ currentType === "arahlink"
 
     $("original").textContent = (json.original_url || json.input_url || json.input) || url;
     $("bypassed").textContent = bypassed;
-    $("creator").textContent = json.creator ||
-      (currentType === "delta" ? "DeltaBypass" :
-       currentType === "move2link" ? "Blickrosë" :
-       currentType === "arahlink" ? "ArahLink" :
-       currentType === "universal" ? "UniversalBypass" : "-");
+    $("creator").textContent = "secretdev";
     $("time").textContent = json.execution_time_ms
       ? json.execution_time_ms + " ms"
       : (json.time_taken || (elapsed + " ms"));

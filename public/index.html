@@ -222,6 +222,23 @@ h1 span{color:#ffca18}
   border: 1px solid #343849;
 }
 
+/* FIX SCROLL POPUP REPORT BUG */
+.report-overlay {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  align-items: flex-start;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+.report-panel {
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  margin: auto;
+}
+
 .report-status-empty {
   padding: 18px;
   text-align: center;
@@ -1784,14 +1801,20 @@ $("toggleReportStatus").onclick = async function() {
   }
 };
 
-// Perbarui seluruh status
+// Perbarui seluruh status tanpa mengubah posisi scroll
 $("refreshAllReports").onclick = async function() {
   const btn = this;
+  const panel = document.querySelector(".report-panel");
+  const savedScroll = panel.scrollTop;
 
   btn.disabled = true;
   btn.textContent = "⏳ Memperbarui...";
 
   await loadMyReports();
+
+  requestAnimationFrame(() => {
+    panel.scrollTop = savedScroll;
+  });
 
   btn.disabled = false;
   btn.textContent = "🔄 Perbarui Status";

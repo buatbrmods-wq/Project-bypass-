@@ -1638,11 +1638,126 @@ function tutupReport() {
   reportModal.classList.remove("show");
 }
 
+// Identitas anonim browser untuk laporan
+function getReportOwnerToken() {
+  let token = localStorage.getItem("report_owner_token");
+
+  if (!/^[a-f0-9-]{36}$/i.test(token || "")) {
+    token = crypto.randomUUID();
+    localStorage.setItem("report_owner_token", token);
+  }
+
+  return token;
+}
+
+// Tampilkan daftar laporan milik user
+function renderMyReports(reports) {
+  const container = $("reportStatusList");
+  container.replaceChildren();
+
+  if (!reports || reports.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "report-status-empty";
+    empty.textContent = "Belum ada laporan yang kamu kirim.";
+    container.appendChild(empty);
+    return;
+  }
+
+  const colors = {
+    Pending: "#ffca18",
+    Diproses: "#60a5fa",
+    Selesai: "#55e69b"
+  };
+
+  reports.forEach(report => {
+    const item = document.createElement("div");
+    item.className = "report-status-item";
+
+    const service = document.createElement("div");
+    service.style.fontWeight = "800";
+    service.textContent = "📌 " + report.serviceName;
+
+    const status = document.createElement("div");
+    status.style.fontWeight = "800";
+    status.style.marginTop = "8px";
+    status.style.color = colors[report.status] || "#fff";
+    status.textContent = "📊 " + (report.status || "Pending");
+
+    const description = document.createElement("div");
+    description.className = "report-status-description";
+    description.textContent = report.description || "-";
+
+    const time = document.createElement("div");
+    time.style.color = "#969bad";
+    time.style.fontSize = "11px";
+    time.style.marginTop = "9px";
+    time.textContent = "🕒 " +
+      (report.time
+        ? new Date(report.time).toLocaleString("id-ID")
+        : "-");
+
+    item.append(service, status, description, time);
+    container.appendChild(item);
+  });
+}
+
+// Ambil laporan milik browser ini
+async function loadMyReports() {
+  const container = $("reportStatusList");
+  container.textContent = "⏳ Memuat laporan...";
+
+  try {
+    const ownerToken = getReportOwnerToken();
+
+    const res = await fetch(
+      REPORT_API + "?action=my-reports&ownerToken=" +
+      encodeURIComponent(ownerToken),
+      { cache: "no-store" }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Gagal mengambil laporan");
+    }
+
+    renderMyReports(data.reports);
+
+  } catch (error) {
+    container.textContent = "❌ " + error.message;
+  }
+}
+
+// Buka dan tutup bagian Cek Status
+$("toggleReportStatus").onclick = async function() {
+  const content = $("reportStatusContent");
+  const arrow = $("reportStatusArrow");
+  const isOpening = content.style.display === "none";
+
+  content.style.display = isOpening ? "block" : "none";
+  arrow.textContent = isOpening ? "▲" : "▼";
+
+  if (isOpening) {
+    await loadMyReports();
+  }
+};
+
+// Perbarui seluruh status
+$("refreshAllReports").onclick = async function() {
+  const btn = this;
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Memperbarui...";
+
+  await loadMyReports();
+
+  btn.disabled = false;
+  btn.textContent = "🔄 Perbarui Status";
+};
+
 // Kirim laporan
 $("reportSubmit").onclick = async function() {
-
-  const description =
-    $("reportDescription").value.trim();
+  const description = $("reportDescription").value.trim();
 
   if (!description) {
     return toast("⚠️ Jelaskan masalah terlebih dahulu!");
@@ -1653,12 +1768,10 @@ $("reportSubmit").onclick = async function() {
   }
 
   const btn = this;
-
   btn.disabled = true;
   btn.textContent = "⏳ Mengirim...";
 
   try {
-
     const res = await fetch(REPORT_API, {
       method: "POST",
       headers: {
@@ -1666,32 +1779,33 @@ $("reportSubmit").onclick = async function() {
       },
       body: JSON.stringify({
         service: reportService,
-        description: description
+        description,
+        ownerToken: getReportOwnerToken()
       })
     });
 
     const data = await res.json();
 
     if (!res.ok || !data.success) {
-      throw new Error(
-        data.error || "Gagal mengirim laporan"
-      );
+      throw new Error(data.error || "Gagal mengirim laporan");
     }
 
     $("reportDescription").value = "";
-toast("✅ Report berhasil dikirim!");
+
+    toast("✅ Report berhasil dikirim!");
+
+    // Jika bagian status sedang terbuka, langsung perbarui
+    if ($("reportStatusContent").style.display !== "none") {
+      await loadMyReports();
+    }
 
   } catch (error) {
-
     toast("❌ " + error.message);
-
   } finally {
-
     btn.disabled = false;
     btn.textContent = "🚀 Kirim Report";
-
   }
-}
+};
 
 // Tutup modal bypass hanya melalui tombol X
 $("close").onclick = () =>

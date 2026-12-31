@@ -36,12 +36,26 @@ async function sendTelegram(text, env) {
   }
 }
 
+function parseReport(raw) {
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch {
+    return null;
+  }
+}
+
+function validOwnerToken(token) {
+  return typeof token === 'string' &&
+    /^[a-f0-9-]{36}$/i.test(token);
+}
+
 export default async function(request, env) {
   const cors = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store'
   };
 
   const json = (data, status = 200) =>
@@ -60,54 +74,62 @@ export default async function(request, env) {
     const url = new URL(request.url);
 
     // ======================================
-    // CEK STATUS LAPORAN (PUBLIK)
+    // AMBIL LAPORAN MILIK USER
     // ======================================
-    if (request.method === 'GET' && url.searchParams.get('action') === 'status') {
-      const id = String(url.searchParams.get('id') || '').trim();
+    if (
+      request.method === 'GET' &&
+      url.searchParams.get('action') === 'my-reports'
+    ) {
+      const ownerToken = url.searchParams.get('ownerToken');
 
-      if (!id) {
-        return json({ success: false, error: 'ID laporan wajib diisi' }, 400);
+      if (!validOwnerToken(ownerToken)) {
+        return json({
+          success: false,
+          error: 'Token pengguna tidak valid'
+        }, 400);
       }
 
-      const reports = await redis.lrange('user_reports', 0, 99) || [];
+      const rawReports = await redis.lrange('user_reports', 0, 99) || [];
+      const reports = [];
 
-      for (const raw of reports) {
-        let report;
+      for (const raw of rawReports) {
+        const report = parseReport(raw);
 
-        try {
-          report = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        } catch {
-          continue;
-        }
+        if (!report || report.ownerToken !== ownerToken) continue;
 
-        if (String(report.id) === id) {
-          return json({
-            success: true,
-            report: {
-              id: report.id,
-              serviceName: report.serviceName,
-              status: report.status || 'Pending',
-              time: report.time
-            }
-          });
-        }
+        reports.push({
+          id: report.id,
+          service: report.service,
+          serviceName: report.serviceName,
+          description: report.description,
+          status: report.status || 'Pending',
+          time: report.time
+        });
       }
 
       return json({
-        success: false,
-        error: 'Laporan tidak ditemukan. Periksa kembali ID laporan.'
-      }, 404);
+        success: true,
+        total: reports.length,
+        reports
+      });
     }
 
     // ======================================
     // AMBIL DAFTAR LAPORAN (ADMIN)
     // ======================================
-    if (request.method === 'GET' && url.searchParams.get('action') === 'admin-list') {
+    if (
+      request.method === 'GET' &&
+      url.searchParams.get('action') === 'admin-list'
+    ) {
       const key1 = url.searchParams.get('key1');
       const key2 = url.searchParams.get('key2');
 
-      if (!env.ADMIN_KEY_1 || !env.ADMIN_KEY_2 ||
-          key1 !== env.ADMIN_KEY_1 || key2 !== env.ADMIN_KEY_2) {
+      if (
+        !env.ADMIN_KEY_1 ||
+        !env.ADMIN_KEY_2 ||
+        key1 !== env.ADMIN_KEY_1 ||
+        key2 !== env.ADMIN_KEY_2
+      ) {
         return json({ success: false, error: 'Forbidden' }, 403);
       }
 
@@ -115,28 +137,38 @@ export default async function(request, env) {
       const reports = [];
 
       for (const raw of rawReports) {
-        try {
-          const report = typeof raw === 'string' ? JSON.parse(raw) : raw;
-          reports.push({
-            ...report,
-            status: report.status || 'Pending'
-          });
-        } catch {}
+        const report = parseReport(raw);
+        if (!report) continue;
+
+        const { ownerToken, ...safeReport } = report;
+
+        reports.push({
+          ...safeReport,
+          status: report.status || 'Pending'
+        });
       }
 
-      return json({ success: true, total: reports.length, reports });
+      return json({
+        success: true,
+        total: reports.length,
+        reports
+      });
     }
 
     // ======================================
-    // UPDATE STATUS LAPORAN (ADMIN)
+    // KIRIM LAPORAN / UPDATE STATUS ADMIN
     // ======================================
     if (request.method === 'POST') {
       const body = await request.json();
 
+      // Update status admin
       if (body.action === 'update-status') {
-        if (!env.ADMIN_KEY_1 || !env.ADMIN_KEY_2 ||
-            body.key1 !== env.ADMIN_KEY_1 ||
-            body.key2 !== env.ADMIN_KEY_2) {
+        if (
+          !env.ADMIN_KEY_1 ||
+          !env.ADMIN_KEY_2 ||
+          body.key1 !== env.ADMIN_KEY_1 ||
+          body.key2 !== env.ADMIN_KEY_2
+        ) {
           return json({ success: false, error: 'Forbidden' }, 403);
         }
 
@@ -144,45 +176,58 @@ export default async function(request, env) {
         const status = String(body.status || '');
 
         if (!id || !VALID_STATUSES.includes(status)) {
-          return json({ success: false, error: 'Data laporan atau status tidak valid' }, 400);
+          return json({
+            success: false,
+            error: 'Data laporan atau status tidak valid'
+          }, 400);
         }
 
         const rawReports = await redis.lrange('user_reports', 0, 99) || [];
 
         for (let i = 0; i < rawReports.length; i++) {
-          let report;
+          const report = parseReport(rawReports[i]);
+          if (!report || String(report.id) !== id) continue;
 
-          try {
-            report = typeof rawReports[i] === 'string'
-              ? JSON.parse(rawReports[i])
-              : rawReports[i];
-          } catch {
-            continue;
-          }
+          report.status = status;
 
-          if (String(report.id) === id) {
-            report.status = status;
-            await redis.lset('user_reports', i, JSON.stringify(report));
+          await redis.lset(
+            'user_reports',
+            i,
+            JSON.stringify(report)
+          );
 
-            return json({
-              success: true,
-              message: 'Status laporan berhasil diperbarui',
-              status
-            });
-          }
+          return json({
+            success: true,
+            message: 'Status laporan berhasil diperbarui',
+            status
+          });
         }
 
-        return json({ success: false, error: 'Laporan tidak ditemukan' }, 404);
+        return json({
+          success: false,
+          error: 'Laporan tidak ditemukan'
+        }, 404);
       }
 
       // ======================================
-      // KIRIM LAPORAN BARU (PUBLIK)
+      // KIRIM LAPORAN BARU
       // ======================================
       const service = String(body.service || '');
       const description = String(body.description || '').trim();
+      const ownerToken = body.ownerToken;
 
       if (!SERVICE_NAMES[service]) {
-        return json({ success: false, error: 'Layanan tidak valid' }, 400);
+        return json({
+          success: false,
+          error: 'Layanan tidak valid'
+        }, 400);
+      }
+
+      if (!validOwnerToken(ownerToken)) {
+        return json({
+          success: false,
+          error: 'Token pengguna tidak valid'
+        }, 400);
       }
 
       if (description.length < 5) {
@@ -199,17 +244,20 @@ export default async function(request, env) {
         }, 400);
       }
 
-      const endpoint = `/api/bypass/${service === 'delta' ? 'izen' : service}`;
+      const endpoint =
+        `/api/bypass/${service === 'delta' ? 'izen' : service}`;
 
       const ip =
         request.headers.get('cf-connecting-ip') ||
         request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
         'Unknown';
 
-      const device = request.headers.get('user-agent') || 'Unknown';
+      const device =
+        request.headers.get('user-agent') || 'Unknown';
 
       const report = {
         id: crypto.randomUUID(),
+        ownerToken,
         service,
         serviceName: SERVICE_NAMES[service],
         endpoint,
@@ -240,12 +288,14 @@ export default async function(request, env) {
 
       return json({
         success: true,
-        message: 'Laporan berhasil dikirim',
-        id: report.id
+        message: 'Laporan berhasil dikirim'
       });
     }
 
-    return json({ success: false, error: 'Method not allowed' }, 405);
+    return json({
+      success: false,
+      error: 'Method not allowed'
+    }, 405);
 
   } catch (error) {
     console.error('Report error:', error);

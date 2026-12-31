@@ -475,6 +475,34 @@ button:active { transform: scale(.98); }
   </div>
 </div>
 
+<!-- ========================================== -->
+<!-- TAB: REPORT BUG ADMIN -->
+<!-- ========================================== -->
+<div class="tab-content" id="tab-reports">
+  <h2 style="font-size:16px;color:#8d91a2;margin-bottom:14px;">
+    🚩 LAPORAN BUG USER
+  </h2>
+
+  <button class="btn-check" onclick="loadReportsAdmin()">
+    🔄 REFRESH LAPORAN
+  </button>
+
+  <div style="display:flex;gap:8px;margin-top:12px;">
+    <select id="reportStatusFilter" onchange="renderReportsAdmin()" style="flex:1;">
+      <option value="all">Semua Status</option>
+      <option value="Pending">Pending</option>
+      <option value="Diproses">Diproses</option>
+      <option value="Selesai">Selesai</option>
+    </select>
+  </div>
+
+  <div id="reportsAdminList" style="text-align:left;margin-top:14px;">
+    <div style="color:#8d91a2;text-align:center;padding:20px;">
+      Klik Refresh untuk memuat laporan.
+    </div>
+  </div>
+</div>
+
   <!-- ========================================== -->
 <!-- TAB: UPDATE ADMIN -->
 <!-- ========================================== -->
@@ -565,6 +593,10 @@ button:active { transform: scale(.98); }
   <div class="nav-icon">📝</div>
   <div class="nav-label">Feedback</div>
   </button>
+  <button class="nav-item" data-tab="reports" onclick="switchTab('reports', this)">
+  <div class="nav-icon">🚩</div>
+  <div class="nav-label">Report Bug</div>
+  </button>
   <button class="nav-item" data-tab="updates" onclick="switchTab('updates', this)">
   <div class="nav-icon">🆕</div>
   <div class="nav-label">Update</div>
@@ -645,6 +677,11 @@ function switchTab(tabName, el) {
   const k1 = $('key1').value.trim();
   const k2 = $('key2').value.trim();
   if (k1 && k2) loadFeedbackAdmin();
+  }
+  if (tabName === 'reports') {
+  const k1 = $('key1').value.trim();
+  const k2 = $('key2').value.trim();
+  if (k1 && k2) loadReportsAdmin();
   }
  }
 
@@ -1945,6 +1982,224 @@ function escapeHTML(value) {
     '"': '&quot;',
     "'": '&#39;'
   })[char]);
+}
+
+// ==========================================
+// REPORT BUG ADMIN
+// ==========================================
+
+const REPORTS_API = API_BASE + '/api/report';
+let adminReports = [];
+
+async function loadReportsAdmin() {
+  const key1 = $('key1').value.trim();
+  const key2 = $('key2').value.trim();
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Isi kedua kunci admin!', 'error');
+  }
+
+  const box = $('reportsAdminList');
+  box.textContent = '⏳ Memuat laporan...';
+
+  try {
+    const res = await fetch(
+      REPORTS_API + '?action=admin-list' +
+      '&key1=' + encodeURIComponent(key1) +
+      '&key2=' + encodeURIComponent(key2),
+      { cache: 'no-store' }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Gagal mengambil laporan');
+    }
+
+    adminReports = data.reports || [];
+    renderReportsAdmin();
+
+    showStatus('✅ ' + adminReports.length + ' laporan dimuat', 'off');
+
+  } catch (error) {
+    box.textContent = '❌ ' + error.message;
+    showStatus('❌ ' + error.message, 'error');
+  }
+}
+
+function renderReportsAdmin() {
+  const box = $('reportsAdminList');
+  const filter = $('reportStatusFilter').value;
+
+  const reports = adminReports.filter(report =>
+    filter === 'all' || (report.status || 'Pending') === filter
+  );
+
+  if (!reports.length) {
+    box.innerHTML = '<div style="color:#8d91a2;text-align:center;padding:20px;">📭 Tidak ada laporan.</div>';
+    return;
+  }
+
+  const colors = {
+    Pending: '#ffca18',
+    Diproses: '#60a5fa',
+    Selesai: '#39df88'
+  };
+
+  box.innerHTML = reports.map(report => {
+    const status = report.status || 'Pending';
+    const time = report.time
+      ? new Date(report.time).toLocaleString('id-ID')
+      : '-';
+
+    return `
+      <div style="background:#1b1e2a;border:1px solid #303444;border-radius:12px;padding:14px;margin-bottom:12px;">
+        <div style="font-size:14px;font-weight:800;color:white;">
+          📌 ${escapeHTML(report.serviceName || report.service)}
+        </div>
+
+        <div style="font-size:12px;color:#d0d3dd;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;">
+          ${escapeHTML(report.description)}
+        </div>
+
+        <div style="font-size:10px;color:#8d91a2;margin-top:10px;">
+          🕒 ${escapeHTML(time)}
+        </div>
+
+        <div style="font-size:11px;font-weight:800;color:${colors[status] || '#fff'};margin-top:12px;">
+          STATUS: ${escapeHTML(status)}
+        </div>
+
+        <select class="report-status-select" data-id="${escapeHTML(report.id)}" style="margin-top:8px;">
+          <option value="Pending" ${status === 'Pending' ? 'selected' : ''}>🟡 Pending</option>
+          <option value="Diproses" ${status === 'Diproses' ? 'selected' : ''}>🔵 Diproses</option>
+          <option value="Selesai" ${status === 'Selesai' ? 'selected' : ''}>🟢 Selesai</option>
+        </select>
+
+        <button class="btn-apply report-save-status"
+          data-id="${escapeHTML(report.id)}"
+          style="margin-top:8px;background:linear-gradient(135deg,#00c896,#00a07a);">
+          💾 SIMPAN STATUS
+        </button>
+        <button class="report-delete-btn"
+  data-id="${escapeHTML(report.id)}"
+  style="width:100%;margin-top:8px;padding:11px;border:0;border-radius:9px;background:#dc3545;color:white;font-weight:800;">
+  🗑️ HAPUS LAPORAN
+</button>
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('.report-save-status').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const select = box.querySelector(
+        `.report-status-select[data-id="${CSS.escape(id)}"]`
+      );
+
+      updateReportStatus(id, select.value, btn);
+    });
+  });
+
+// Event tombol hapus laporan
+box.querySelectorAll('.report-delete-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.id;
+
+    if (!confirm('Yakin ingin menghapus laporan ini secara permanen?')) {
+      return;
+    }
+
+    deleteReportAdmin(id, btn);
+  });
+});
+
+// Fungsi hapus laporan
+async function deleteReportAdmin(id, btn) {
+  const key1 = $('key1').value.trim();
+  const key2 = $('key2').value.trim();
+
+  btn.disabled = true;
+  btn.textContent = '⏳ MENGHAPUS...';
+
+  try {
+    const res = await fetch(REPORTS_API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'delete-report',
+        key1,
+        key2,
+        id
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Gagal menghapus laporan');
+    }
+
+    adminReports = adminReports.filter(
+      report => String(report.id) !== String(id)
+    );
+
+    renderReportsAdmin();
+    showStatus('✅ Laporan berhasil dihapus!', 'off');
+
+  } catch (error) {
+    btn.disabled = false;
+    btn.textContent = '🗑️ HAPUS LAPORAN';
+    showStatus('❌ ' + error.message, 'error');
+  }
+}
+}
+
+async function updateReportStatus(id, status, btn) {
+  const key1 = $('key1').value.trim();
+  const key2 = $('key2').value.trim();
+
+  if (!key1 || !key2) {
+    return showStatus('⚠️ Kunci admin tidak ditemukan!', 'error');
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ MENYIMPAN...';
+
+  try {
+    const res = await fetch(REPORTS_API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'update-status',
+        key1,
+        key2,
+        id,
+        status
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Gagal memperbarui status');
+    }
+
+    const report = adminReports.find(item => String(item.id) === String(id));
+    if (report) report.status = status;
+
+    renderReportsAdmin();
+    showStatus('✅ Status laporan berhasil diperbarui!', 'off');
+
+  } catch (error) {
+    showStatus('❌ ' + error.message, 'error');
+    btn.disabled = false;
+    btn.textContent = '💾 SIMPAN STATUS';
+  }
 }
 
 // ==========================================

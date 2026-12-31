@@ -1250,6 +1250,23 @@ function toast(text){
   window._toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
 }
 
+// Membersihkan HTML dari hasil bypass
+function cleanBypassedResult(value) {
+  if (typeof value !== "string") return String(value ?? "");
+
+  // Jika bukan HTML, biarkan hasil tetap asli
+  if (!/<\/?[a-z][\s\S]*?>/i.test(value)) {
+    return value.trim();
+  }
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(value, "text/html");
+
+  return (doc.body.textContent || "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function debug(text){
   const el = $("debugBody");
   if (typeof text === 'object') {
@@ -1769,6 +1786,8 @@ currentType === "arahlink"
       finishProgress(false, '❌ ' + message);
       throw new Error(message);
     }
+    // Bersihkan hasil HTML menjadi teks biasa
+bypassed = cleanBypassedResult(bypassed);
 
     $("original").textContent = (json.original_url || json.input_url || json.input) || url;
     $("bypassed").textContent = bypassed;
@@ -2335,6 +2354,25 @@ function addHistory(service, originalUrl, bypassedUrl) {
   renderHistory();
 }
 
+    function escapeHistoryHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function isHistoryUrl(value) {
+  try {
+    const url = new URL(String(value));
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch (e) {
+    return false;
+  }
+}
+
 function renderHistory() {
   const list = document.getElementById('historyList');
   if (!list) return;
@@ -2371,13 +2409,18 @@ function renderHistory() {
         
         <div class="history-links">
           <div class="link-row">
-            <span class="link-label">Awal:</span>
-            <span class="link-text">${item.original}</span>
-          </div>
-          <div class="link-row">
-            <span class="link-label">Hasil:</span>
-            <a href="${item.bypassed}" target="_blank" class="link-text dest" style="text-decoration:none;">${item.bypassed}</a>
-          </div>
+  <span class="link-label">Awal:</span>
+  <span class="link-text">${escapeHistoryHTML(item.original)}</span>
+</div>
+
+<div class="link-row">
+  <span class="link-label">Hasil:</span>
+  ${
+    isHistoryUrl(item.bypassed)
+      ? `<a href="${escapeHistoryHTML(item.bypassed)}" target="_blank" rel="noopener noreferrer" class="link-text dest" style="text-decoration:none;">${escapeHistoryHTML(item.bypassed)}</a>`
+      : `<span class="link-text dest">${escapeHistoryHTML(item.bypassed)}</span>`
+  }
+</div>
         </div>
 
         <div class="history-time">${timeStr}</div>

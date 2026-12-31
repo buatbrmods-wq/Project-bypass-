@@ -14,6 +14,7 @@ import feedbackHandler from './api/feedback.js';
 import healthCheckHandler from './api/health-check.js';
 import updatesHandler from './api/updates.js';
 import adminAuthHandler from './api/admin-auth.js';
+import reportHandler from './api/report.js';
 
 const routes = {
   '/api/bypass': bypassHandler,
@@ -31,6 +32,7 @@ const routes = {
   '/api/updates': updatesHandler,
   '/api/health-check': healthCheckHandler,
   '/api/admin-auth': adminAuthHandler,
+ '/api/report': reportHandler,
 };
 
 export default {

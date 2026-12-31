@@ -2916,7 +2916,7 @@ async function loadUpdates() {
 
     let html = '';
 
-    updates.forEach(item => {
+    updates.forEach((item, index) => {
       const date = new Date(item.time);
 
       const timeStr = isNaN(date.getTime())
@@ -2949,9 +2949,16 @@ async function loadUpdates() {
               ${title}
             </h3>
 
-            <span style="font-size:10px;background:#7d43ff;color:#fff;padding:2px 8px;border-radius:10px;">
-              ${version}
-            </span>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+  ${index === 0 ? `
+    <span style="font-size:10px;background:#e53935;color:#fff;padding:2px 8px;border-radius:10px;">
+      NOW
+    </span>
+  ` : ''}
+  <span style="font-size:10px;background:#7d43ff;color:#fff;padding:2px 8px;border-radius:10px;">
+    ${version}
+  </span>
+</div>
           </div>
 
           <div class="content" style="font-size:13px; color:#d0d3dd; white-space:pre-line; text-align:left; margin-bottom:10px;">${content}

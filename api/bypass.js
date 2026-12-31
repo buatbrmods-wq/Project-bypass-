@@ -79,6 +79,31 @@ async function sendTelegram(text, env) {
   } catch (err) {}
 }
 
+// Membersihkan HTML dari hasil bypass untuk notifikasi Telegram
+function cleanTelegramResult(value) {
+  let result = String(value ?? '');
+
+  // Ganti tag <a> dengan URL href-nya
+  result = result.replace(
+    /<a\b[^>]*href=["']([^"']+)["'][^>]*>[\s\S]*?<\/a>/gi,
+    '$1'
+  );
+
+  // Hapus seluruh tag HTML lainnya
+  result = result.replace(/<[^>]*>/g, '');
+
+  // Decode HTML entities
+  result = result
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ');
+
+  return result.trim();
+}
+
 export default async (request, env, ctx) => {
   const cors = {
     'Access-Control-Allow-Origin': '*',
@@ -173,7 +198,14 @@ const isSuccess =
         if (ip !== 'unknown') await redis.sadd(`stats_users_${today}`, ip);
 
         // Notif Telegram (Berhasil)
-const bypassedLink = dataJson.bypassed_url || (dataJson.bypassed_urls && dataJson.bypassed_urls[0]) || dataJson.url || dataJson.result || '-';
+const rawBypassedLink =
+  dataJson.bypassed_url ||
+  (dataJson.bypassed_urls && dataJson.bypassed_urls[0]) ||
+  dataJson.url ||
+  dataJson.result ||
+  '-';
+
+const bypassedLink = cleanTelegramResult(rawBypassedLink);
 const ua = request.headers.get('user-agent') || 'Unknown';
 const timeNow = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
 

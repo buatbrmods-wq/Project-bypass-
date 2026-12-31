@@ -160,6 +160,57 @@ export default async function(request, env) {
     // ======================================
     if (request.method === 'POST') {
       const body = await request.json();
+      
+// HAPUS LAPORAN (ADMIN)
+if (body.action === 'delete-report') {
+  if (
+    !env.ADMIN_KEY_1 ||
+    !env.ADMIN_KEY_2 ||
+    body.key1 !== env.ADMIN_KEY_1 ||
+    body.key2 !== env.ADMIN_KEY_2
+  ) {
+    return json({ success: false, error: 'Forbidden' }, 403);
+  }
+
+  const id = String(body.id || '').trim();
+
+  if (!id) {
+    return json({
+      success: false,
+      error: 'ID laporan wajib diisi'
+    }, 400);
+  }
+
+  const rawReports = await redis.lrange('user_reports', 0, 99) || [];
+
+  for (const raw of rawReports) {
+    let report;
+
+    try {
+      report = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    } catch {
+      continue;
+    }
+
+    if (String(report.id) === id) {
+      await redis.lrem(
+        'user_reports',
+        1,
+        typeof raw === 'string' ? raw : JSON.stringify(raw)
+      );
+
+      return json({
+        success: true,
+        message: 'Laporan berhasil dihapus'
+      });
+    }
+  }
+
+  return json({
+    success: false,
+    error: 'Laporan tidak ditemukan'
+  }, 404);
+}
 
       // Update status admin
       if (body.action === 'update-status') {

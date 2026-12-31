@@ -390,13 +390,24 @@ button:active { transform: scale(.98); }
   <button class="btn-apply" id="verifyBtn" onclick="verifikasiAdmin()">
   🔐 VERIFIKASI AKSES ADMIN
   </button>
+  <div class="divider"></div>
 
-  <!-- MAINTENANCE -->
+  <!-- ========================================== -->
+<!-- TAB: MAINTENANCE -->
+<!-- ========================================== -->
+<div class="tab-content" id="tab-maintenance">
+  <h2 style="font-size:16px;color:#8d91a2;margin-bottom:14px;">🛠️ MANAJEMEN MAINTENANCE</h2>
+
+  <div style="background:#1b1e2a;padding:16px;border-radius:12px;margin-bottom:14px;">
+    <p style="font-size:13px;color:#b8bdce;line-height:1.6;">
+      Atur mode maintenance aplikasi. Saat maintenance aktif, pengguna akan melihat halaman maintenance.
+    </p>
+  </div>
+
   <button class="btn-on" onclick="ubah('on')">🔴 AKTIFKAN MAINTENANCE</button>
   <button class="btn-off" onclick="ubah('off')">🟢 MATIKAN MAINTENANCE</button>
-  <button class="btn-check" onclick="cek()">🔍 Cek Status Maintenance</button>
-
-  <div class="divider"></div>
+  <button class="btn-check" onclick="cek()">🔍 CEK STATUS MAINTENANCE</button>
+</div>
 
   <!-- ========================================== -->
   <!-- TAB: BROADCAST -->
@@ -616,6 +627,9 @@ button:active { transform: scale(.98); }
 <div class="more-menu" id="moreMenu">
   <div class="more-menu-title">MENU ADMIN LAINNYA</div>
   <div class="more-menu-grid">
+    <button class="more-option" onclick="switchTab('maintenance', this, true)">
+  <span>🛠️</span><span>Maintenance</span>
+    </button>
     <button class="more-option" onclick="switchTab('health', this, true)">
       <span>🩺</span><span>Health</span>
     </button>
@@ -723,6 +737,7 @@ function switchTab(tabName, el, fromMore = false) {
     moreNav.classList.add('active');
 
     const moreIcons = {
+      maintenance: '🛠️',
       health: '🩺',
       contact: '📞',
       info: 'ℹ️',

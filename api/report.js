@@ -160,6 +160,40 @@ export default async function(request, env) {
     // ======================================
     if (request.method === 'POST') {
       const body = await request.json();
+
+    // Hapus laporan milik user sendiri
+if (body.action === 'delete-my-report') {
+  const ownerToken = getReportOwnerToken(body.ownerToken);
+  const id = String(body.id || '');
+
+  if (!ownerToken || !id) {
+    return jsonResponse({ success: false, error: 'Data tidak valid' }, 400);
+  }
+
+  const reports = await redis.lrange('user_reports', 0, 99);
+
+  for (const raw of reports) {
+    const report = parseReport(raw);
+
+    if (report && report.id === id && report.ownerToken === ownerToken) {
+      await redis.lrem(
+        'user_reports',
+        1,
+        typeof raw === 'string' ? raw : JSON.stringify(raw)
+      );
+
+      return jsonResponse({
+        success: true,
+        message: 'Laporan berhasil dihapus'
+      });
+    }
+  }
+
+  return jsonResponse({
+    success: false,
+    error: 'Laporan tidak ditemukan atau bukan milik kamu'
+  }, 404);
+}
       
 // HAPUS LAPORAN (ADMIN)
 if (body.action === 'delete-report') {

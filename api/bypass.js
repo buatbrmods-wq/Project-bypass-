@@ -205,7 +205,36 @@ await sendTelegram(msg, env);
       console.error('Log error:', logErr);
     }
 
-    return new Response(data, { status: response.status, headers: cors });
+    let output = data;
+
+try {
+  const jsonData = JSON.parse(data);
+
+  const replaceCreator = (value) => {
+    if (Array.isArray(value)) {
+      return value.map(replaceCreator);
+    }
+
+    if (value && typeof value === 'object') {
+      for (const key of Object.keys(value)) {
+        if (key.toLowerCase() === 'creator') {
+          value[key] = 'secretdev';
+        } else {
+          value[key] = replaceCreator(value[key]);
+        }
+      }
+    }
+
+    return value;
+  };
+
+  output = JSON.stringify(replaceCreator(jsonData));
+} catch (e) {}
+
+return new Response(output, {
+  status: response.status,
+  headers: cors
+});
 
 } catch (err) {
   // --- GAGAL TOTAL (Server Crash / Timeout) ---

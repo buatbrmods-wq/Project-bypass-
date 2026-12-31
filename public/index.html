@@ -52,6 +52,41 @@ h1 span{color:#ffca18}
   background: #3a2630;
 }
 
+.report-status-section {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #343849;
+}
+
+.report-status-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px;
+  border: 1px solid #343849;
+  border-radius: 12px;
+  background: #202536;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.report-status-item {
+  padding: 13px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: #202536;
+  border: 1px solid #343849;
+}
+
+.report-status-empty {
+  padding: 18px;
+  text-align: center;
+  color: #969bad;
+  font-size: 12px;
+}
+
 /* POPUP REPORT BUG */
 .report-overlay {
   display: none;
@@ -153,6 +188,53 @@ h1 span{color:#ffca18}
 .report-submit {
   background: linear-gradient(135deg,#7d43ff,#b45cff);
   color: white;
+}
+  
+.report-status-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #343849;
+}
+
+.report-status-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px;
+  border: 1px solid #343849;
+  border-radius: 12px;
+  background: #202536;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+#reportStatusContent {
+  margin-top: 12px;
+}
+
+.report-status-item {
+  padding: 13px;
+  margin-bottom: 9px;
+  border-radius: 12px;
+  background: #202536;
+  border: 1px solid #343849;
+}
+
+.report-status-empty {
+  padding: 18px;
+  text-align: center;
+  color: #969bad;
+  font-size: 12px;
+}
+
+.report-status-description {
+  color: #c4c7d4;
+  font-size: 12px;
+  margin-top: 7px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .icon{flex:0 0 63px;width:63px;height:63px;border-radius:20px;background:var(--accent);display:grid;place-items:center;font-size:29px;font-weight:800;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent)}
 .info{min-width:0;flex:1}
@@ -1126,6 +1208,26 @@ body.has-broadcast{padding-top:60px}
       </button>
     </div>
 
+    <div class="report-status-section">
+  <button type="button" id="toggleReportStatus" class="report-status-toggle">
+    <span>🔎 Cek Status Laporan</span>
+    <span id="reportStatusArrow">▼</span>
+  </button>
+
+  <div id="reportStatusContent" style="display:none;">
+    <div id="reportStatusList">
+      <div class="report-status-empty">
+        Belum ada laporan.
+      </div>
+    </div>
+
+    <button type="button" id="refreshAllReports" class="report-submit"
+      style="width:100%;height:43px;border:0;border-radius:12px;margin-top:12px;">
+      🔄 Perbarui Status
+    </button>
+  </div>
+    </div>
+
   </div>
 </div>
 
@@ -1576,8 +1678,8 @@ $("reportSubmit").onclick = async function() {
       );
     }
 
-    tutupReport();
-    toast("✅ Report berhasil dikirim!");
+    $("reportDescription").value = "";
+toast("✅ Report berhasil dikirim!");
 
   } catch (error) {
 

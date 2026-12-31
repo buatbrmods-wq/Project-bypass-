@@ -163,11 +163,14 @@ export default async function(request, env) {
 
     // Hapus laporan milik user sendiri
 if (body.action === 'delete-my-report') {
-  const ownerToken = getReportOwnerToken(body.ownerToken);
-  const id = String(body.id || '');
+  const ownerToken = body.ownerToken;
+  const id = String(body.id || '').trim();
 
-  if (!ownerToken || !id) {
-    return jsonResponse({ success: false, error: 'Data tidak valid' }, 400);
+  if (!validOwnerToken(ownerToken) || !id) {
+    return json({
+      success: false,
+      error: 'Data tidak valid'
+    }, 400);
   }
 
   const reports = await redis.lrange('user_reports', 0, 99);

@@ -29,6 +29,131 @@ h1 span{color:#ffca18}
 .service{position:relative;display:flex;align-items:center;gap:17px;width:100%;min-height:91px;padding:14px 17px 14px 14px;border-radius:25px;background:#181b27;border:2px solid var(--accent);box-shadow:0 10px 28px #0003;cursor:pointer;transition:.18s;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .service:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff0 50%,#fff08);pointer-events:none}
 .service:active{transform:scale(.985)}
+  /* TOMBOL REPORT BUG */
+.report-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #ffffff20;
+  border-radius: 9px;
+  background: #252936;
+  color: #ff7474;
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.report-btn:active {
+  transform: scale(.9);
+  background: #3a2630;
+}
+
+/* POPUP REPORT BUG */
+.report-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  padding: 18px;
+  background: rgba(0,0,0,.78);
+  align-items: center;
+  justify-content: center;
+}
+
+.report-overlay.show {
+  display: flex;
+}
+
+.report-panel {
+  width: 100%;
+  max-width: 420px;
+  padding: 23px;
+  border-radius: 25px;
+  background: #151824;
+  border: 1px solid #343849;
+  box-shadow: 0 25px 70px #000b;
+}
+
+.report-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.report-header h2 {
+  font-size: 21px;
+}
+
+.report-tag {
+  color: #ff7474;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.report-label {
+  display: block;
+  color: #969bad;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.report-service-name {
+  padding: 13px;
+  border-radius: 12px;
+  background: #202536;
+  color: #bba0ff;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.report-textarea {
+  width: 100%;
+  min-height: 125px;
+  padding: 13px;
+  border-radius: 13px;
+  border: 1px solid #343849;
+  background: #1b1e2b;
+  color: white;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.report-textarea:focus {
+  border-color: #9860ff;
+  box-shadow: 0 0 15px #9860ff22;
+}
+
+.report-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.report-actions button {
+  flex: 1;
+  height: 47px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.report-cancel {
+  background: #292d3b;
+  color: white;
+}
+
+.report-submit {
+  background: linear-gradient(135deg,#7d43ff,#b45cff);
+  color: white;
+}
 .icon{flex:0 0 63px;width:63px;height:63px;border-radius:20px;background:var(--accent);display:grid;place-items:center;font-size:29px;font-weight:800;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent)}
 .info{min-width:0;flex:1}
 .info b{display:block;font-size:17px;line-height:1.2;margin-bottom:5px}
@@ -42,6 +167,27 @@ footer{text-align:center;margin-top:28px;color:#666b7c;font-size:11px;font-weigh
 .modalHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .modalHead h2{font-size:20px}
 .close{width:40px;height:40px;border:0;border-radius:13px;background:#252936;color:#fff;font-size:21px;display:grid;place-items:center;line-height:1}
+  .modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-open-btn {
+  width: 40px;
+  height: 40px;
+  border: 0px solid #343849;
+  border-radius: 13px;
+  background: #252936;
+  color: #ff7777;
+  font-size: 21px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height:1;
+       }
 .input{position:relative;margin-bottom:12px}
 .input input{width:100%;height:54px;padding:0 15px;border:1px solid #303444;border-radius:15px;outline:0;background:#1b1e2a;color:#fff;font-size:14px}
 .input input:focus{border-color:#8b5cff;box-shadow:0 0 18px #8b5cff33}
@@ -945,11 +1091,52 @@ body.has-broadcast{padding-top:60px}
 <!-- END TAB UPDATE -->
 </main>
 
+  <!-- POPUP REPORT BUG -->
+<div class="report-overlay" id="reportModal">
+  <div class="report-panel">
+
+    <div class="report-header">
+      <h2>🚩 Laporkan Bug</h2>
+      <button class="close" id="reportClose">×</button>
+    </div>
+
+    <span class="report-label">LAYANAN</span>
+    <div class="report-service-name" id="reportServiceName">
+      -
+    </div>
+
+    <label class="report-label" for="reportDescription">
+      DESKRIPSI MASALAH
+    </label>
+
+    <textarea
+      class="report-textarea"
+      id="reportDescription"
+      maxlength="1000"
+      placeholder="Jelaskan masalah yang kamu alami..."
+    ></textarea>
+
+    <div class="report-actions">
+      <button class="report-cancel" id="reportCancel">
+        Batal
+      </button>
+
+      <button class="report-submit" id="reportSubmit">
+        🚀 Kirim Report
+      </button>
+    </div>
+
+  </div>
+</div>
+
 <div class="modal" id="modal">
   <div class="panel">
     <div class="modalHead">
       <h2 id="modalTitle">Bypass</h2>
-      <button class="close" id="close">×</button>
+      <div class="modal-header-actions">
+  <button type="button" id="openReport" class="report-open-btn">⚑</button>
+  <button class="close" id="close" type="button">×</button>
+      </div>
     </div>
     <div class="input"><input id="url" placeholder="Tempel link di sini" autocomplete="off" spellcheck="false"></div>
     <div class="actions">
@@ -1048,6 +1235,7 @@ const WELCOME_API = VERCEL_BASE + '/api/welcome';
 const INFO_API = VERCEL_BASE + '/api/info';
 const USERS_API = VERCEL_BASE + '/api/users';
 const FEEDBACK_API = VERCEL_BASE + '/api/feedback';
+  const REPORT_API = VERCEL_BASE + '/api/report';
   
 // ==========================================
 // UTIL
@@ -1275,33 +1463,125 @@ let currentType = "adlink";
 let resultLink = "";
 
 // ==========================================
-// MODAL & CARD
+// MODAL & CARD + REPORT BUG
 // ==========================================
 const modal = $("modal");
+const reportModal = $("reportModal");
 
+ $("openReport").onclick = () => {
+  reportService = currentType;
+
+  $("reportServiceName").textContent =
+    SERVICE_NAMES[currentType] || currentType;
+
+  $("reportDescription").value = "";
+
+  reportModal.classList.add("show");
+};
+
+let reportService = "";
+
+// Pasang tombol bendera pada semua card
 document.querySelectorAll(".service").forEach(card => {
+
+  // Tombol card bypass
   card.addEventListener("click", () => {
     if (!cekService(card.dataset.type)) return;
+
     currentType = card.dataset.type;
-    $("modalTitle").textContent = SERVICE_NAMES[currentType];
-    $("url").placeholder = SERVICE_PLACEHOLDERS[currentType];
+
+    $("modalTitle").textContent =
+      SERVICE_NAMES[currentType];
+
+    $("url").placeholder =
+      SERVICE_PLACEHOLDERS[currentType];
+
     $("url").value = "";
     $("result").style.display = "none";
+
     debug("Menunggu request...");
+
     modal.classList.add("show");
-    setTimeout(() => $("url").focus(), 100);
   });
+
 });
 
-$("close").onclick = () => modal.classList.remove("show");
+// Tutup popup report
+$("reportClose").onclick = tutupReport;
+$("reportCancel").onclick = tutupReport;
 
-// Modal hanya bisa ditutup lewat tombol X
+function tutupReport() {
+  reportModal.classList.remove("show");
+}
+
+// Kirim laporan
+$("reportSubmit").onclick = async function() {
+
+  const description =
+    $("reportDescription").value.trim();
+
+  if (!description) {
+    return toast("⚠️ Jelaskan masalah terlebih dahulu!");
+  }
+
+  if (description.length < 5) {
+    return toast("⚠️ Minimal 5 karakter!");
+  }
+
+  const btn = this;
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Mengirim...";
+
+  try {
+
+    const res = await fetch(REPORT_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        service: reportService,
+        description: description
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      throw new Error(
+        data.error || "Gagal mengirim laporan"
+      );
+    }
+
+    tutupReport();
+    toast("✅ Report berhasil dikirim!");
+
+  } catch (error) {
+
+    toast("❌ " + error.message);
+
+  } finally {
+
+    btn.disabled = false;
+    btn.textContent = "🚀 Kirim Report";
+
+  }
+}
+
+// Tutup modal bypass hanya melalui tombol X
+$("close").onclick = () =>
+  modal.classList.remove("show");
+
 modal.addEventListener("click", e => {
   e.stopPropagation();
 });
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && modal.classList.contains("show")) {
+  if (
+    e.key === "Escape" &&
+    modal.classList.contains("show")
+  ) {
     e.preventDefault();
   }
 });

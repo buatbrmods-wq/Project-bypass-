@@ -1696,8 +1696,14 @@ function renderMyReports(reports) {
         ? new Date(report.time).toLocaleString("id-ID")
         : "-");
 
-    item.append(service, status, description, time);
-    container.appendChild(item);
+    const deleteBtn = document.createElement("button");
+deleteBtn.type = "button";
+deleteBtn.textContent = "🗑️ Hapus Laporan";
+deleteBtn.style.cssText = "width:100%;margin-top:12px;padding:10px;border:0;border-radius:9px;background:#dc3545;color:white;font-weight:800;cursor:pointer;";
+deleteBtn.onclick = () => hapusLaporanUser(report.id, deleteBtn);
+
+item.append(service, status, description, time, deleteBtn);
+container.appendChild(item);
   });
 }
 
@@ -1725,6 +1731,42 @@ async function loadMyReports() {
 
   } catch (error) {
     container.textContent = "❌ " + error.message;
+  }
+}
+
+// Hapus laporan milik user sendiri
+async function hapusLaporanUser(id, btn) {
+  if (!confirm("Yakin ingin menghapus laporan ini?")) return;
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Menghapus...";
+
+  try {
+    const res = await fetch(REPORT_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "delete-my-report",
+        id,
+        ownerToken: getReportOwnerToken()
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Gagal menghapus laporan");
+    }
+
+    toast("✅ Laporan berhasil dihapus!");
+    await loadMyReports();
+
+  } catch (error) {
+    toast("❌ " + error.message);
+    btn.disabled = false;
+    btn.textContent = "🗑️ Hapus Laporan";
   }
 }
 

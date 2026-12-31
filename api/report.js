@@ -161,7 +161,7 @@ export default async function(request, env) {
     if (request.method === 'POST') {
       const body = await request.json();
 
-          // Hapus laporan milik user sendiri
+   // Hapus laporan milik user sendiri
       if (body.action === 'delete-my-report') {
         const ownerToken = body.ownerToken;
         const id = String(body.id || '').trim();
@@ -182,17 +182,31 @@ export default async function(request, env) {
             report &&
             String(report.id) === id &&
             report.ownerToken === ownerToken
-          ) {
-            await redis.lrem(
-              'user_reports',
-              1,
-              typeof raw === 'string' ? raw : JSON.stringify(raw)
-            );
+     ) {
+  await redis.lrem(
+  'user_reports',
+  1,
+  typeof raw === 'string' ? raw : JSON.stringify(raw)
+);
 
-            return json({
-              success: true,
-              message: 'Laporan berhasil dihapus'
-            });
+const deletedTime = new Date().toLocaleString('id-ID', {
+  timeZone: 'Asia/Jakarta'
+});
+
+await sendTelegram(
+  `🗑️ LAPORAN BUG DIHAPUS\n\n` +
+  `🆔 ID: ${report.id}\n` +
+  `📌 Layanan: ${report.serviceName || report.service}\n` +
+  `📝 Deskripsi:\n${report.description}\n\n` +
+  `👤 Dihapus oleh: Pengguna\n` +
+  `⏰ Waktu hapus: ${deletedTime}`,
+  env
+);
+
+return json({
+  success: true,
+  message: 'Laporan berhasil dihapus'
+});
           }
         }
 
@@ -234,16 +248,30 @@ if (body.action === 'delete-report') {
     }
 
     if (String(report.id) === id) {
-      await redis.lrem(
-        'user_reports',
-        1,
-        typeof raw === 'string' ? raw : JSON.stringify(raw)
-      );
+  await redis.lrem(
+    'user_reports',
+    1,
+    typeof raw === 'string' ? raw : JSON.stringify(raw)
+  );
 
-      return json({
-        success: true,
-        message: 'Laporan berhasil dihapus'
-      });
+  const deletedTime = new Date().toLocaleString('id-ID', {
+    timeZone: 'Asia/Jakarta'
+  });
+
+  await sendTelegram(
+    `🗑️ LAPORAN BUG DIHAPUS\n\n` +
+    `🆔 ID: ${report.id}\n` +
+    `📌 Layanan: ${report.serviceName || report.service}\n` +
+    `📝 Deskripsi:\n${report.description}\n\n` +
+    `👤 Dihapus oleh: Admin\n` +
+    `⏰ Waktu hapus: ${deletedTime}`,
+    env
+  );
+
+  return json({
+    success: true,
+    message: 'Laporan berhasil dihapus'
+  });
     }
   }
 

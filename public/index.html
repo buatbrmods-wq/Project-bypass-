@@ -1893,29 +1893,55 @@ document.addEventListener("keydown", e => {
 // PASTE & CLEAR
 // ==========================================
 $("paste").onclick = async () => {
-  // Coba Cordova Clipboard dulu (APK)
-  if (window.cordova && cordova.plugins && cordova.plugins.clipboard) {
-    cordova.plugins.clipboard.paste(function(text) {
-      if (text) { $("url").value = text; toast("Berhasil paste"); }
-      else toast("Clipboard kosong");
-    }, function() { fallbackPrompt(); });
-    return;
+  const input = $("url");
+
+  // Coba Clipboard Plugin APK
+  if (window.cordova?.plugins?.clipboard) {
+    try {
+      cordova.plugins.clipboard.paste(
+        function(text) {
+          if (text && text.trim()) {
+            input.value = text.trim();
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            toast("✅ Berhasil paste");
+          } else {
+            toast("⚠️ Clipboard kosong");
+          }
+        },
+        async function() {
+          await pasteWebClipboard();
+        }
+      );
+      return;
+    } catch (e) {}
   }
 
-  // Web Clipboard API
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      const text = await navigator.clipboard.readText();
-      if (text) { $("url").value = text; toast("Berhasil paste"); return; }
-    }
-  } catch (e) {}
-
-  fallbackPrompt();
+  // Coba Web Clipboard API
+  await pasteWebClipboard();
 };
 
-function fallbackPrompt() {
-  const text = prompt("Tempel link di sini:");
-  if (text) $("url").value = text.trim();
+async function pasteWebClipboard() {
+  const input = $("url");
+
+  try {
+    if (!navigator.clipboard?.readText) {
+      throw new Error("Clipboard tidak tersedia");
+    }
+
+    const text = await navigator.clipboard.readText();
+
+    if (!text || !text.trim()) {
+      toast("⚠️ Clipboard kosong");
+      return;
+    }
+
+    input.value = text.trim();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    toast("✅ Berhasil paste");
+  } catch (error) {
+    input.focus();
+    toast("⚠️ Clipboard tidak dapat diakses. Coba tekan lama kolom link lalu pilih Tempel.");
+  }
 }
 
 $("clear").onclick = () => {

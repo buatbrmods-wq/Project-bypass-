@@ -15,19 +15,19 @@ function getWIBDate(date = new Date()) {
 const ENDPOINTS = {
   adlink: {
     path: 'adlinksumo',
-    domain: 'eu'
+    domain: 'com'
   },
   sfl: {
     path: 'sfl',
-    domain: 'eu'
+    domain: 'com'
   },
   delta: {
     path: 'izen',
-    domain: 'eu'
+    domain: 'com'
   },
   linkvertise: {
     path: 'linkvertise',
-    domain: 'eu'
+    domain: 'com'
   },
   move2link: {
     path: 'move2link',
@@ -35,11 +35,11 @@ const ENDPOINTS = {
   },
   adsafe: {
     path: 'adsafe',
-    domain: 'eu'
+    domain: 'com'
   },
   bicolink: {
     path: 'bicolink',
-    domain: 'eu'
+    domain: 'com'
   },
   link2unlock: {
   path: 'link2unlock',
@@ -47,15 +47,15 @@ const ENDPOINTS = {
  },
   sub2unlock: {
     path: 'sub2unlock',
-    domain: 'eu'
+    domain: 'com'
   },
   sub4unlock: {
     path: 'sub4unlock',
-    domain: 'eu'
+    domain: 'com'
   },
   universal: {
     path: 'universal',
-    domain: 'eu'
+    domain: 'com'
   },
   arahlink: {
     path: 'arahlink',
